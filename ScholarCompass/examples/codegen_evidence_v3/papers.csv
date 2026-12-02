@@ -1,4 +1,0 @@
-﻿id,title,year,doi,sources,url,evidence_level,inclusion_reason
-P37d41bf25601,Rethinking Optimal Verification Granularity for Compute-Efficient Test-Time Scaling,2025,,arxiv,http://arxiv.org/abs/2505.11730v2,abstract,研究测试时间扩展中验证粒度的影响，与问题相关
-Pd825b85c8948,Verifiers in the Loop: Decoding Time Verification for Code Translation,2026,https://doi.org/10.48550/arxiv.2605.17626,arxiv;openalex,https://arxiv.org/abs/2605.17626,abstract,探讨解码时间验证在代码翻译中的应用，与问题相关
-P3f6a66fb13dc,Let's Revise Step-by-Step: A Unified Local Search Framework for Code Generation with LLMs,2025,https://doi.org/10.52202/085713-5275,arxiv;openalex,https://doi.org/10.52202/085713-5275,abstract,提出统一的局部搜索框架用于代码生成，与问题相关

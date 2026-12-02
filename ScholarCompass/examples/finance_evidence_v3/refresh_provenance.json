@@ -1,6 +1,0 @@
-{
-  "source_run": "/mnt/data/scholar-compass-hw2-v1/runs/web/b04d5ff24c7d4932abe7073ee39f87a8",
-  "source_state_sha256": "35b01b1d86af77dd3a1858eea4c1ec23e81d166f50dd594372717d2119bd4ddb",
-  "scope": "Historical paper selection and coverage reused. Reader/auditor/synthesizer rerun; no new paper search.",
-  "historical_search_seconds": 113.86626778380014
-}
