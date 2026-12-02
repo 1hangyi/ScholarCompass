@@ -1,0 +1,14 @@
+{
+  "purpose": "source, evaluation tables and frozen completed examples",
+  "file_count": 81,
+  "excluded": [
+    "model weights",
+    "downloaded benchmark inputs/qrels",
+    "cache",
+    "private keys",
+    "full runs",
+    "feedback",
+    "lab-only connection/deployment scripts"
+  ],
+  "historical_examples": "Reader/auditor/synthesizer regenerated from a frozen historical selection; not fresh searches"
+}

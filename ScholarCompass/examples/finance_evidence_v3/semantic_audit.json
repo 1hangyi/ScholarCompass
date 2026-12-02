@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "paper_id": "Pe68ad2143d9c",
+      "claim_index": 0,
+      "verdict": "supported",
+      "reason": "The quote explicitly states that the research proposes a hybrid ARIMA-CNN-SVM model for financial forecasting."
+    },
+    {
+      "paper_id": "Pe68ad2143d9c",
+      "claim_index": 1,
+      "verdict": "supported",
+      "reason": "The quote provides specific performance metrics (MSE, RMSE, F1-score) and states that the hybrid model outperforms standalone ARIMA and CNN models."
+    },
+    {
+      "paper_id": "Pe68ad2143d9c",
+      "claim_index": 2,
+      "verdict": "supported",
+      "reason": "The quote directly mentions the use of MSE, RMSE, and F1-score for evaluating model performance."
+    },
+    {
+      "paper_id": "Pc6975ab48c66",
+      "claim_index": 0,
+      "verdict": "supported",
+      "reason": "The quote states that the paper provides a comprehensive review and comparison of ML algorithms and econometric models in stock market prediction."
+    },
+    {
+      "paper_id": "Pc6975ab48c66",
+      "claim_index": 1,
+      "verdict": "supported",
+      "reason": "The quote explicitly lists the ML algorithms as Linear Regression, KNN, SVM, and LSTM."
+    },
+    {
+      "paper_id": "Pc6975ab48c66",
+      "claim_index": 2,
+      "verdict": "supported",
+      "reason": "The quote directly mentions the econometric models as ARIMA, CAPM, and Fama-French Factor Model."
+    },
+    {
+      "paper_id": "Pd0aa7eabbed2",
+      "claim_index": 0,
+      "verdict": "supported",
+      "reason": "The quote explicitly mentions the combination of deep learning with econometric models as an approach to enhance forecast accuracy, which directly supports the statement about proposing a hybrid method."
+    },
+    {
+      "paper_id": "Pd0aa7eabbed2",
+      "claim_index": 1,
+      "verdict": "supported",
+      "reason": "The quote states that hybrid models can find both nonlinear and linear patterns, which directly supports the claim that they can significantly improve predictive power by capturing both types of patterns."
+    }
+  ]
+}

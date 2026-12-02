@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "paper_id": "P37d41bf25601",
+      "claim_index": 0,
+      "verdict": "supported",
+      "reason": "The quote explicitly mentions the introduction of Variable Granularity Search (VG-Search) as a unified algorithm that generalizes beam search and Best-of-N sampling via a tunable granularity parameter g."
+    },
+    {
+      "paper_id": "P37d41bf25601",
+      "claim_index": 1,
+      "verdict": "supported",
+      "reason": "The quote states that dynamically selecting g reduces FLOPs by over 52%, which directly supports the claim about the reduction in FLOPs."
+    },
+    {
+      "paper_id": "P37d41bf25601",
+      "claim_index": 2,
+      "verdict": "supported",
+      "reason": "The quote mentions that adaptive VG-Search strategies achieve accuracy gains of up to 3.1% over Beam Search and 3.6% over Best-of-N, which directly supports the claim about the accuracy improvements."
+    },
+    {
+      "paper_id": "Pd825b85c8948",
+      "claim_index": 0,
+      "verdict": "supported",
+      "reason": "The quote introduces Decoding Time Verification (DTV) as a framework that uses structural boundary checks and structure-aware rollback to prevent error propagation, which directly supports the claim about the proposal of DTV."
+    },
+    {
+      "paper_id": "Pd825b85c8948",
+      "claim_index": 1,
+      "verdict": "supported",
+      "reason": "The quote states that DTV improves pass rates on C-to-Rust and JavaScript-to-TypeScript translation tasks while using fewer tokens, which directly supports the claim about the improved pass rates and reduced token count."
+    },
+    {
+      "paper_id": "Pd825b85c8948",
+      "claim_index": 2,
+      "verdict": "supported",
+      "reason": "The quote mentions that DTV effectively uses inference-time compute for code translation, which directly supports the claim about the effective use of verification during inference time."
+    },
+    {
+      "paper_id": "P3f6a66fb13dc",
+      "claim_index": 0,
+      "verdict": "supported",
+      "reason": "The quote explicitly mentions the proposal of ReLoc as a unified local search framework for code generation, which aligns with the statement about proposing the ReLoc framework through local search."
+    },
+    {
+      "paper_id": "P3f6a66fb13dc",
+      "claim_index": 1,
+      "verdict": "supported",
+      "reason": "The quote directly states that ReLoc explores local revisions through four key components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, which matches the statement."
+    },
+    {
+      "paper_id": "P3f6a66fb13dc",
+      "claim_index": 2,
+      "verdict": "supported",
+      "reason": "The quote mentions that the experimental results show the approach achieves superior performance across diverse code generation tasks, which supports the statement about the experimental results."
+    }
+  ]
+}

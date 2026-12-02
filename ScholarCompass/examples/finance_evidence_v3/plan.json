@@ -1,0 +1,17 @@
+{
+  "topics": [
+    {
+      "name": "金融时间序列分析",
+      "query": "financial time series analysis machine learning forecasting"
+    },
+    {
+      "name": "市场趋势预测模型",
+      "query": "market trend prediction financial models econometric models"
+    },
+    {
+      "name": "风险预测与评估",
+      "query": "financial risk prediction risk assessment models"
+    }
+  ],
+  "scope_note": "The research focuses on the application of statistical and machine learning methods in financial forecasting, including time series analysis, market trend prediction, and risk assessment models."
+}

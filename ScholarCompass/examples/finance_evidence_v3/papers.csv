@@ -1,0 +1,4 @@
+﻿id,title,year,doi,sources,url,evidence_level,inclusion_reason
+Pe68ad2143d9c,Time Series Analysis: Hybrid Econometric - Machine Learning Model for Improved Financial Forecasting,2025,,openalex,https://jcbi.org/index.php/Main/article/view/1028,abstract,研究提出混合模型用于金融预测，符合金融预测研究问题
+Pc6975ab48c66,A Comparative Analysis of the Application of Machine Learning Algorithms and Econometric Models in Stock Market Prediction,2022,https://doi.org/10.54691/bcpbm.v34i.3108,openalex,https://doi.org/10.54691/bcpbm.v34i.3108,abstract,论文比较了机器学习算法和计量模型在股票市场预测中的应用，符合金融预测研究问题
+Pd0aa7eabbed2,Hybrid Deep Learning and Econometric Models for Financial Market Forecasting: A Review of Emerging Approaches and Their Impact on Trend Prediction,2025,https://doi.org/10.64388/irev9i4-1711244-6550,crossref;openalex,https://doi.org/10.64388/irev9i4-1711244-6550,abstract,论文讨论了深度学习与计量模型的混合方法在金融市场预测中的应用，符合金融预测研究问题

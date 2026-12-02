@@ -1,0 +1,446 @@
+[
+  {
+    "paper_id": "P37d41bf25601",
+    "claims": [
+      {
+        "kind": "method",
+        "statement": "提出变量粒度搜索（VG-Search）算法，通过可调参数g统一生成和验证过程。",
+        "claim_type": "author_proposal",
+        "evidence_ids": [
+          "P37d41bf25601:S2"
+        ],
+        "evidence_id": "P37d41bf25601:S2",
+        "quote_parts": [
+          {
+            "evidence_id": "P37d41bf25601:S2",
+            "id": "P37d41bf25601:S2",
+            "text": "In this work, we challenge the conventional paradigms of verification, and make the first attempt toward systematically investigating the impact of verification granularity-that is, how frequently the verifier is invoked during generation, beyond verifying only the final output or individual generation steps. To this end, we introduce Variable Granularity Search (VG-Search), a unified algorithm that generalizes beam search and Best-of-N sampling via a tunable granularity parameter g.",
+            "level": "abstract",
+            "url": "http://arxiv.org/abs/2505.11730v2",
+            "page": null,
+            "offset": 296,
+            "end_offset": 784,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "In this work, we challenge the conventional paradigms of verification, and make the first attempt toward systematically investigating the impact of verification granularity-that is, how frequently the verifier is invoked during generation, beyond verifying only the final output or individual generation steps. To this end, we introduce Variable Granularity Search (VG-Search), a unified algorithm that generalizes beam search and Best-of-N sampling via a tunable granularity parameter g.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "P37d41bf25601",
+          "claim_index": 0,
+          "verdict": "supported",
+          "reason": "The quote explicitly mentions the introduction of Variable Granularity Search (VG-Search) as a unified algorithm that generalizes beam search and Best-of-N sampling via a tunable granularity parameter g."
+        }
+      },
+      {
+        "kind": "finding",
+        "statement": "动态选择g可提升计算效率和扩展性，减少FLOPs超过52%。",
+        "claim_type": "reported_result",
+        "evidence_ids": [
+          "P37d41bf25601:S3"
+        ],
+        "evidence_id": "P37d41bf25601:S3",
+        "quote_parts": [
+          {
+            "evidence_id": "P37d41bf25601:S3",
+            "id": "P37d41bf25601:S3",
+            "text": "Extensive experiments with VG-Search under varying compute budgets, generator-verifier configurations, and task attributes reveal that dynamically selecting g can improve the compute efficiency and scaling behavior. Building on these findings, we propose adaptive VG-Search strategies that achieve accuracy gains of up to 3.1\\% over Beam Search and 3.6\\% over Best-of-N, while reducing FLOPs by over 52\\%. We will open-source the code to support future research.",
+            "level": "abstract",
+            "url": "http://arxiv.org/abs/2505.11730v2",
+            "page": null,
+            "offset": 785,
+            "end_offset": 1247,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "Extensive experiments with VG-Search under varying compute budgets, generator-verifier configurations, and task attributes reveal that dynamically selecting g can improve the compute efficiency and scaling behavior. Building on these findings, we propose adaptive VG-Search strategies that achieve accuracy gains of up to 3.1\\% over Beam Search and 3.6\\% over Best-of-N, while reducing FLOPs by over 52\\%. We will open-source the code to support future research.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "P37d41bf25601",
+          "claim_index": 1,
+          "verdict": "supported",
+          "reason": "The quote states that dynamically selecting g reduces FLOPs by over 52%, which directly supports the claim about the reduction in FLOPs."
+        }
+      },
+      {
+        "kind": "method",
+        "statement": "提出自适应VG-Search策略，提升准确率3.1%和3.6%。",
+        "claim_type": "author_proposal",
+        "evidence_ids": [
+          "P37d41bf25601:S3"
+        ],
+        "evidence_id": "P37d41bf25601:S3",
+        "quote_parts": [
+          {
+            "evidence_id": "P37d41bf25601:S3",
+            "id": "P37d41bf25601:S3",
+            "text": "Extensive experiments with VG-Search under varying compute budgets, generator-verifier configurations, and task attributes reveal that dynamically selecting g can improve the compute efficiency and scaling behavior. Building on these findings, we propose adaptive VG-Search strategies that achieve accuracy gains of up to 3.1\\% over Beam Search and 3.6\\% over Best-of-N, while reducing FLOPs by over 52\\%. We will open-source the code to support future research.",
+            "level": "abstract",
+            "url": "http://arxiv.org/abs/2505.11730v2",
+            "page": null,
+            "offset": 785,
+            "end_offset": 1247,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "Extensive experiments with VG-Search under varying compute budgets, generator-verifier configurations, and task attributes reveal that dynamically selecting g can improve the compute efficiency and scaling behavior. Building on these findings, we propose adaptive VG-Search strategies that achieve accuracy gains of up to 3.1\\% over Beam Search and 3.6\\% over Best-of-N, while reducing FLOPs by over 52\\%. We will open-source the code to support future research.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "P37d41bf25601",
+          "claim_index": 2,
+          "verdict": "supported",
+          "reason": "The quote mentions that adaptive VG-Search strategies achieve accuracy gains of up to 3.1% over Beam Search and 3.6% over Best-of-N, which directly supports the claim about the accuracy improvements."
+        }
+      }
+    ],
+    "limitations": [
+      "not available in abstract"
+    ],
+    "audit_status": "model_supported_needs_human_review",
+    "evidence": [
+      {
+        "id": "P37d41bf25601:S1",
+        "text": "Test-time scaling (TTS) has proven effective in enhancing the reasoning capabilities of large language models (LLMs). Verification plays a key role in TTS, simultaneously influencing (1) reasoning performance and (2) compute efficiency, due to the quality and computational cost of verification.",
+        "level": "abstract",
+        "url": "http://arxiv.org/abs/2505.11730v2",
+        "page": null,
+        "offset": 0,
+        "end_offset": 295,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "P37d41bf25601:S2",
+        "text": "In this work, we challenge the conventional paradigms of verification, and make the first attempt toward systematically investigating the impact of verification granularity-that is, how frequently the verifier is invoked during generation, beyond verifying only the final output or individual generation steps. To this end, we introduce Variable Granularity Search (VG-Search), a unified algorithm that generalizes beam search and Best-of-N sampling via a tunable granularity parameter g.",
+        "level": "abstract",
+        "url": "http://arxiv.org/abs/2505.11730v2",
+        "page": null,
+        "offset": 296,
+        "end_offset": 784,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "P37d41bf25601:S3",
+        "text": "Extensive experiments with VG-Search under varying compute budgets, generator-verifier configurations, and task attributes reveal that dynamically selecting g can improve the compute efficiency and scaling behavior. Building on these findings, we propose adaptive VG-Search strategies that achieve accuracy gains of up to 3.1\\% over Beam Search and 3.6\\% over Best-of-N, while reducing FLOPs by over 52\\%. We will open-source the code to support future research.",
+        "level": "abstract",
+        "url": "http://arxiv.org/abs/2505.11730v2",
+        "page": null,
+        "offset": 785,
+        "end_offset": 1247,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      }
+    ],
+    "audit_errors": []
+  },
+  {
+    "paper_id": "Pd825b85c8948",
+    "claims": [
+      {
+        "kind": "method",
+        "statement": "提出解码时间验证框架DTV，通过结构边界检查和结构感知回滚防止错误传播。",
+        "claim_type": "author_proposal",
+        "evidence_ids": [
+          "Pd825b85c8948:S2"
+        ],
+        "evidence_id": "Pd825b85c8948:S2",
+        "quote_parts": [
+          {
+            "evidence_id": "Pd825b85c8948:S2",
+            "id": "Pd825b85c8948:S2",
+            "text": "We introduce Decoding Time Verification (DTV), a framework that treats structural boundaries as meta steps for verifier-guided decoding. DTV interleaves generation with verifier calls under a state-machine controller that commits verified prefixes, using structural-boundary checks and structure-aware rollback to prevent error propagation while reducing wasted tokens. We evaluate DTV on C-to-Rust and JavaScript-to-TypeScript translation.",
+            "level": "abstract",
+            "url": "https://arxiv.org/abs/2605.17626",
+            "page": null,
+            "offset": 483,
+            "end_offset": 923,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "We introduce Decoding Time Verification (DTV), a framework that treats structural boundaries as meta steps for verifier-guided decoding. DTV interleaves generation with verifier calls under a state-machine controller that commits verified prefixes, using structural-boundary checks and structure-aware rollback to prevent error propagation while reducing wasted tokens. We evaluate DTV on C-to-Rust and JavaScript-to-TypeScript translation.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "Pd825b85c8948",
+          "claim_index": 0,
+          "verdict": "supported",
+          "reason": "The quote introduces Decoding Time Verification (DTV) as a framework that uses structural boundary checks and structure-aware rollback to prevent error propagation, which directly supports the claim about the proposal of DTV."
+        }
+      },
+      {
+        "kind": "finding",
+        "statement": "DTV在C到Rust和JavaScript到TypeScript翻译任务中显著提高了通过率，同时减少了生成的token数量。",
+        "claim_type": "reported_result",
+        "evidence_ids": [
+          "Pd825b85c8948:S3"
+        ],
+        "evidence_id": "Pd825b85c8948:S3",
+        "quote_parts": [
+          {
+            "evidence_id": "Pd825b85c8948:S3",
+            "id": "Pd825b85c8948:S3",
+            "text": "Using Qwen3-4B as the primary generator under matched token budgets, DTV improves pass rates from 72.3% to 82.0% on C-to-Rust and from 33.3% to 46.0% on JavaScript-to-TypeScript relative to matched self-refinement baselines, while using fewer tokens per case; the same trend largely transfers to Gemma-4-E4B and Qwen3-30B-A3B. In the evaluated cost-matched grid, DTV achieves a more favorable tradeoff between pass rate and generated-token cost than post-hoc verification or sampling-based scaling.",
+            "level": "abstract",
+            "url": "https://arxiv.org/abs/2605.17626",
+            "page": null,
+            "offset": 924,
+            "end_offset": 1422,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "Using Qwen3-4B as the primary generator under matched token budgets, DTV improves pass rates from 72.3% to 82.0% on C-to-Rust and from 33.3% to 46.0% on JavaScript-to-TypeScript relative to matched self-refinement baselines, while using fewer tokens per case; the same trend largely transfers to Gemma-4-E4B and Qwen3-30B-A3B. In the evaluated cost-matched grid, DTV achieves a more favorable tradeoff between pass rate and generated-token cost than post-hoc verification or sampling-based scaling.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "Pd825b85c8948",
+          "claim_index": 1,
+          "verdict": "supported",
+          "reason": "The quote states that DTV improves pass rates on C-to-Rust and JavaScript-to-TypeScript translation tasks while using fewer tokens, which directly supports the claim about the improved pass rates and reduced token count."
+        }
+      },
+      {
+        "kind": "finding",
+        "statement": "DTV在推理时间计算中有效利用了验证器，提高了代码翻译任务的通过率与生成成本的平衡。",
+        "claim_type": "reported_result",
+        "evidence_ids": [
+          "Pd825b85c8948:S4"
+        ],
+        "evidence_id": "Pd825b85c8948:S4",
+        "quote_parts": [
+          {
+            "evidence_id": "Pd825b85c8948:S4",
+            "id": "Pd825b85c8948:S4",
+            "text": "These results show that verifier-guided decoding is an effective use of inference-time compute for code translation.",
+            "level": "abstract",
+            "url": "https://arxiv.org/abs/2605.17626",
+            "page": null,
+            "offset": 1423,
+            "end_offset": 1539,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "These results show that verifier-guided decoding is an effective use of inference-time compute for code translation.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "Pd825b85c8948",
+          "claim_index": 2,
+          "verdict": "supported",
+          "reason": "The quote mentions that DTV effectively uses inference-time compute for code translation, which directly supports the claim about the effective use of verification during inference time."
+        }
+      }
+    ],
+    "limitations": [
+      "not available in abstract"
+    ],
+    "audit_status": "model_supported_needs_human_review",
+    "evidence": [
+      {
+        "id": "Pd825b85c8948:S1",
+        "text": "Test-time scaling is an important mechanism for improving large language models, especially on tasks with deterministic verifiers. Code translation is a canonical example: the source program constrains valid outputs, while compilers, type checkers, and behavioral checks provide exact pass/fail feedback. Outcome-only approaches apply these verifiers only after generation, which is inefficient because early errors corrupt the autoregressive context and are rarely corrected later.",
+        "level": "abstract",
+        "url": "https://arxiv.org/abs/2605.17626",
+        "page": null,
+        "offset": 0,
+        "end_offset": 482,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "Pd825b85c8948:S2",
+        "text": "We introduce Decoding Time Verification (DTV), a framework that treats structural boundaries as meta steps for verifier-guided decoding. DTV interleaves generation with verifier calls under a state-machine controller that commits verified prefixes, using structural-boundary checks and structure-aware rollback to prevent error propagation while reducing wasted tokens. We evaluate DTV on C-to-Rust and JavaScript-to-TypeScript translation.",
+        "level": "abstract",
+        "url": "https://arxiv.org/abs/2605.17626",
+        "page": null,
+        "offset": 483,
+        "end_offset": 923,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "Pd825b85c8948:S3",
+        "text": "Using Qwen3-4B as the primary generator under matched token budgets, DTV improves pass rates from 72.3% to 82.0% on C-to-Rust and from 33.3% to 46.0% on JavaScript-to-TypeScript relative to matched self-refinement baselines, while using fewer tokens per case; the same trend largely transfers to Gemma-4-E4B and Qwen3-30B-A3B. In the evaluated cost-matched grid, DTV achieves a more favorable tradeoff between pass rate and generated-token cost than post-hoc verification or sampling-based scaling.",
+        "level": "abstract",
+        "url": "https://arxiv.org/abs/2605.17626",
+        "page": null,
+        "offset": 924,
+        "end_offset": 1422,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "Pd825b85c8948:S4",
+        "text": "These results show that verifier-guided decoding is an effective use of inference-time compute for code translation.",
+        "level": "abstract",
+        "url": "https://arxiv.org/abs/2605.17626",
+        "page": null,
+        "offset": 1423,
+        "end_offset": 1539,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      }
+    ],
+    "audit_errors": []
+  },
+  {
+    "paper_id": "P3f6a66fb13dc",
+    "claims": [
+      {
+        "kind": "method",
+        "statement": "提出ReLoc框架，通过局部搜索进行代码生成。",
+        "claim_type": "author_proposal",
+        "evidence_ids": [
+          "P3f6a66fb13dc:S2"
+        ],
+        "evidence_id": "P3f6a66fb13dc:S2",
+        "quote_parts": [
+          {
+            "evidence_id": "P3f6a66fb13dc:S2",
+            "id": "P3f6a66fb13dc:S2",
+            "text": "In this work, we propose \\textbf{ReLoc}, a unified local search framework which effectively performs step-by-step code revision. Specifically, ReLoc explores a series of local revisions through four key algorithmic components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, each of which can be instantiated with specific decision rules to realize different local search algorithms such as Hill Climbing (HC) or Genetic Algorithm (GA).",
+            "level": "abstract",
+            "url": "https://doi.org/10.52202/085713-5275",
+            "page": null,
+            "offset": 442,
+            "end_offset": 934,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "In this work, we propose \\textbf{ReLoc}, a unified local search framework which effectively performs step-by-step code revision. Specifically, ReLoc explores a series of local revisions through four key algorithmic components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, each of which can be instantiated with specific decision rules to realize different local search algorithms such as Hill Climbing (HC) or Genetic Algorithm (GA).",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "P3f6a66fb13dc",
+          "claim_index": 0,
+          "verdict": "supported",
+          "reason": "The quote explicitly mentions the proposal of ReLoc as a unified local search framework for code generation, which aligns with the statement about proposing the ReLoc framework through local search."
+        }
+      },
+      {
+        "kind": "method",
+        "statement": "使用四个关键组件进行局部修订：初始代码草稿、邻域代码生成、候选评估和代码更新。",
+        "claim_type": "author_proposal",
+        "evidence_ids": [
+          "P3f6a66fb13dc:S2"
+        ],
+        "evidence_id": "P3f6a66fb13dc:S2",
+        "quote_parts": [
+          {
+            "evidence_id": "P3f6a66fb13dc:S2",
+            "id": "P3f6a66fb13dc:S2",
+            "text": "In this work, we propose \\textbf{ReLoc}, a unified local search framework which effectively performs step-by-step code revision. Specifically, ReLoc explores a series of local revisions through four key algorithmic components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, each of which can be instantiated with specific decision rules to realize different local search algorithms such as Hill Climbing (HC) or Genetic Algorithm (GA).",
+            "level": "abstract",
+            "url": "https://doi.org/10.52202/085713-5275",
+            "page": null,
+            "offset": 442,
+            "end_offset": 934,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "In this work, we propose \\textbf{ReLoc}, a unified local search framework which effectively performs step-by-step code revision. Specifically, ReLoc explores a series of local revisions through four key algorithmic components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, each of which can be instantiated with specific decision rules to realize different local search algorithms such as Hill Climbing (HC) or Genetic Algorithm (GA).",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "P3f6a66fb13dc",
+          "claim_index": 1,
+          "verdict": "supported",
+          "reason": "The quote directly states that ReLoc explores local revisions through four key components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, which matches the statement."
+        }
+      },
+      {
+        "kind": "finding",
+        "statement": "实验结果表明，ReLoc在多种代码生成任务中表现优于其他方法。",
+        "claim_type": "reported_result",
+        "evidence_ids": [
+          "P3f6a66fb13dc:S3"
+        ],
+        "evidence_id": "P3f6a66fb13dc:S3",
+        "quote_parts": [
+          {
+            "evidence_id": "P3f6a66fb13dc:S3",
+            "id": "P3f6a66fb13dc:S3",
+            "text": "Furthermore, we develop a specialized revision reward model that evaluates code quality based on revision distance to produce fine-grained preferences that guide the local search toward more promising candidates. Finally, our extensive experimental results demonstrate that our approach achieves superior performance across diverse code generation tasks, significantly outperforming both construction-based tree search as well as the state-of-the-art improvement-based code generation methods.",
+            "level": "abstract",
+            "url": "https://doi.org/10.52202/085713-5275",
+            "page": null,
+            "offset": 935,
+            "end_offset": 1428,
+            "truncated": false,
+            "segmentation": "complete_sentence_units_v2",
+            "source_ending_unpunctuated": false
+          }
+        ],
+        "quote": "Furthermore, we develop a specialized revision reward model that evaluates code quality based on revision distance to produce fine-grained preferences that guide the local search toward more promising candidates. Finally, our extensive experimental results demonstrate that our approach achieves superior performance across diverse code generation tasks, significantly outperforming both construction-based tree search as well as the state-of-the-art improvement-based code generation methods.",
+        "quote_origin": "source_span_tool",
+        "semantic_review": {
+          "paper_id": "P3f6a66fb13dc",
+          "claim_index": 2,
+          "verdict": "supported",
+          "reason": "The quote mentions that the experimental results show the approach achieves superior performance across diverse code generation tasks, which supports the statement about the experimental results."
+        }
+      }
+    ],
+    "limitations": [
+      "not available in abstract"
+    ],
+    "audit_status": "model_supported_needs_human_review",
+    "evidence": [
+      {
+        "id": "P3f6a66fb13dc:S1",
+        "text": "Large Language Models (LLMs) with inference-time scaling techniques show promise for code generation, yet face notable efficiency and scalability challenges. Construction-based tree-search methods suffer from rapid growth in tree size, high token consumption, and lack of anytime property. In contrast, improvement-based methods offer better performance but often struggle with uninformative reward signals and inefficient search strategies.",
+        "level": "abstract",
+        "url": "https://doi.org/10.52202/085713-5275",
+        "page": null,
+        "offset": 0,
+        "end_offset": 441,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "P3f6a66fb13dc:S2",
+        "text": "In this work, we propose \\textbf{ReLoc}, a unified local search framework which effectively performs step-by-step code revision. Specifically, ReLoc explores a series of local revisions through four key algorithmic components: initial code drafting, neighborhood code generation, candidate evaluation, and incumbent code updating, each of which can be instantiated with specific decision rules to realize different local search algorithms such as Hill Climbing (HC) or Genetic Algorithm (GA).",
+        "level": "abstract",
+        "url": "https://doi.org/10.52202/085713-5275",
+        "page": null,
+        "offset": 442,
+        "end_offset": 934,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      },
+      {
+        "id": "P3f6a66fb13dc:S3",
+        "text": "Furthermore, we develop a specialized revision reward model that evaluates code quality based on revision distance to produce fine-grained preferences that guide the local search toward more promising candidates. Finally, our extensive experimental results demonstrate that our approach achieves superior performance across diverse code generation tasks, significantly outperforming both construction-based tree search as well as the state-of-the-art improvement-based code generation methods.",
+        "level": "abstract",
+        "url": "https://doi.org/10.52202/085713-5275",
+        "page": null,
+        "offset": 935,
+        "end_offset": 1428,
+        "truncated": false,
+        "segmentation": "complete_sentence_units_v2",
+        "source_ending_unpunctuated": false
+      }
+    ],
+    "audit_errors": []
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "金融时间序列分析",
+    "query": "financial time series analysis machine learning forecasting",
+    "paper_ids": [
+      "Pe68ad2143d9c",
+      "Pc6975ab48c66",
+      "Pd0aa7eabbed2"
+    ],
+    "covered": true,
+    "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+  },
+  {
+    "name": "市场趋势预测模型",
+    "query": "market trend prediction financial models econometric models",
+    "paper_ids": [
+      "Pe68ad2143d9c",
+      "Pc6975ab48c66",
+      "Pd0aa7eabbed2"
+    ],
+    "covered": true,
+    "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+  },
+  {
+    "name": "风险预测与评估",
+    "query": "financial risk prediction risk assessment models",
+    "paper_ids": [
+      "Pe68ad2143d9c",
+      "Pc6975ab48c66",
+      "Pd0aa7eabbed2"
+    ],
+    "covered": true,
+    "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+  }
+]
