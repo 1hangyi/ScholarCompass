@@ -1,0 +1,175 @@
+{
+  "status": "completed_needs_review",
+  "mode": "local_llm",
+  "data_mode": "frozen_selection_evidence_refresh",
+  "feedback_version": 0,
+  "budgets": {
+    "top_k": 5,
+    "rounds": 2,
+    "sources": [
+      "arxiv",
+      "openalex",
+      "crossref"
+    ],
+    "max_source_calls": 18,
+    "search_workers": 3,
+    "ranking_mode": "lexical"
+  },
+  "feedback_snapshot": {},
+  "software": {
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "sha256": {
+      "ranking.py": "420b7b4452727a32a32e2919ebcb65e55c28fc67eace1a9a061adfbca325e451",
+      "agents.py": "09ae5f0268858327d002239acfb014083e8763d666da39f13fc0885176530ef0",
+      "catalog.py": "099169133aea22578e95eac3a3a52128cb491d4d4f337bfb6e7aefb1146bff68",
+      "research.py": "7c01f86821827c3f2369796bb277c490f38cf48b8232a915b2f156c874ff5250",
+      "sources.py": "eaad278f698400d4989430c1ca0eb5389fbcab0b972edd96350cc166105abe10",
+      "import_run.py": "1120d0664c49f253211df958a178880fc35cc5fa47eb4960c0bfa9e3df62b792",
+      "web.py": "39259d52dece564b3f93ce9305c2f0ce4b71620bedbae72ef712b4afd120a049",
+      "local_backend.py": "2c6a796a3837ff8c14a5046987ba372a9eb090a838ed1aab63493b93bbc59df3"
+    }
+  },
+  "question": "test time scaling for code generation: search and verifiers",
+  "year_from": 2020,
+  "year_to": 2026,
+  "provenance": {
+    "source_run": "/mnt/data/scholar-compass-hw2-v1/runs/qwen_research_004",
+    "source_state_sha256": "b0d4359619ba09fe2f747c2d5224e73ff942af7482a58a8182e5175c2ad5fc31",
+    "scope": "Historical paper selection and coverage reused. Reader/auditor/synthesizer rerun; no new paper search.",
+    "historical_search_seconds": 99.45942078018561
+  },
+  "uncovered_topics": [],
+  "failed_sources": [],
+  "counts": {
+    "raw": 72,
+    "unique": 67,
+    "selected": 3
+  },
+  "coverage": [
+    {
+      "name": "Time Scaling Techniques in Code Generation",
+      "query": "time scaling code generation optimization",
+      "paper_ids": [
+        "P37d41bf25601",
+        "Pd825b85c8948",
+        "P3f6a66fb13dc"
+      ],
+      "covered": true,
+      "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+    },
+    {
+      "name": "Search Algorithms in Code Generation",
+      "query": "search algorithms code generation efficiency",
+      "paper_ids": [
+        "P37d41bf25601",
+        "Pd825b85c8948",
+        "P3f6a66fb13dc"
+      ],
+      "covered": true,
+      "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+    },
+    {
+      "name": "Verifier Integration in Code Generation",
+      "query": "code verifier time scaling verification",
+      "paper_ids": [
+        "P37d41bf25601",
+        "Pd825b85c8948",
+        "P3f6a66fb13dc"
+      ],
+      "covered": true,
+      "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+    }
+  ],
+  "seconds": 86.51541058393195,
+  "model_calls": [
+    {
+      "role": "reader",
+      "seconds": 12.120928454911336,
+      "usage": {
+        "prompt_tokens": 859,
+        "completion_tokens": 246,
+        "seconds": 12.114299666136503,
+        "peak_allocated_bytes": 6448683008,
+        "peak_reserved_bytes": 6599737344,
+        "ended_with_eos": true
+      }
+    },
+    {
+      "role": "reader",
+      "seconds": 12.627269658027217,
+      "usage": {
+        "prompt_tokens": 1032,
+        "completion_tokens": 257,
+        "seconds": 12.621871077921242,
+        "peak_allocated_bytes": 6448683008,
+        "peak_reserved_bytes": 6599737344,
+        "ended_with_eos": true
+      }
+    },
+    {
+      "role": "reader",
+      "seconds": 11.21294865407981,
+      "usage": {
+        "prompt_tokens": 874,
+        "completion_tokens": 231,
+        "seconds": 11.207966316025704,
+        "peak_allocated_bytes": 6448683008,
+        "peak_reserved_bytes": 6599737344,
+        "ended_with_eos": true
+      }
+    },
+    {
+      "role": "auditor",
+      "seconds": 24.005934176035225,
+      "usage": {
+        "prompt_tokens": 1086,
+        "completion_tokens": 499,
+        "seconds": 24.000475789885968,
+        "peak_allocated_bytes": 6456361984,
+        "peak_reserved_bytes": 6599737344,
+        "ended_with_eos": true
+      }
+    },
+    {
+      "role": "auditor",
+      "seconds": 11.474215226946399,
+      "usage": {
+        "prompt_tokens": 617,
+        "completion_tokens": 238,
+        "seconds": 11.469926887890324,
+        "peak_allocated_bytes": 6456361984,
+        "peak_reserved_bytes": 6599737344,
+        "ended_with_eos": true
+      }
+    },
+    {
+      "role": "synthesizer",
+      "seconds": 15.04439698299393,
+      "usage": {
+        "prompt_tokens": 554,
+        "completion_tokens": 335,
+        "seconds": 15.04047678085044,
+        "peak_allocated_bytes": 6456361984,
+        "peak_reserved_bytes": 6599737344,
+        "ended_with_eos": true
+      }
+    }
+  ],
+  "model_backend": {
+    "backend": "transformers",
+    "model_path": "/mnt/data/financial-qa/modelscope_verified/b968826d9c46dd6066d109eabc6255188de91218",
+    "quantization": "bitsandbytes NF4 double quantization",
+    "compute_dtype": "bfloat16",
+    "thinking": false,
+    "seed": 42,
+    "gpu_budget_gib": 15,
+    "load_seconds": 63.58045368688181,
+    "versions": {
+      "torch": "2.6.0+cu124",
+      "transformers": "5.13.0",
+      "accelerate": "1.16.0",
+      "bitsandbytes": "0.50.2"
+    }
+  },
+  "source_requests": 9
+}

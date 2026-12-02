@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Time Scaling Techniques in Code Generation",
+    "query": "time scaling code generation optimization",
+    "paper_ids": [
+      "P37d41bf25601",
+      "Pd825b85c8948",
+      "P3f6a66fb13dc"
+    ],
+    "covered": true,
+    "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+  },
+  {
+    "name": "Search Algorithms in Code Generation",
+    "query": "search algorithms code generation efficiency",
+    "paper_ids": [
+      "P37d41bf25601",
+      "Pd825b85c8948",
+      "P3f6a66fb13dc"
+    ],
+    "covered": true,
+    "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+  },
+  {
+    "name": "Verifier Integration in Code Generation",
+    "query": "code verifier time scaling verification",
+    "paper_ids": [
+      "P37d41bf25601",
+      "Pd825b85c8948",
+      "P3f6a66fb13dc"
+    ],
+    "covered": true,
+    "measure": "lexical overlap >= 0.4; not a completeness guarantee"
+  }
+]

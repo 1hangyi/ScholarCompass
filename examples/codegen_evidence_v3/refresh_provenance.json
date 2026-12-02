@@ -1,0 +1,6 @@
+{
+  "source_run": "/mnt/data/scholar-compass-hw2-v1/runs/qwen_research_004",
+  "source_state_sha256": "b0d4359619ba09fe2f747c2d5224e73ff942af7482a58a8182e5175c2ad5fc31",
+  "scope": "Historical paper selection and coverage reused. Reader/auditor/synthesizer rerun; no new paper search.",
+  "historical_search_seconds": 99.45942078018561
+}

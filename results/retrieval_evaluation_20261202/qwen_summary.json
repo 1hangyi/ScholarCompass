@@ -1,0 +1,52 @@
+{
+  "queries": 60,
+  "full_split": true,
+  "method": "qwen",
+  "split": "test",
+  "ranking_seconds": 1049.6193676628172,
+  "positive_threshold": 1,
+  "ndcg_gain": "linear",
+  "qrels_sha256": "d73cf1ccb1c4c651fed8e22fa8089430814ca92677a259f51232252ef855cd54",
+  "backend": {
+    "backend": "transformers",
+    "model_path": "/mnt/data/financial-qa/modelscope_verified/b968826d9c46dd6066d109eabc6255188de91218",
+    "quantization": "bitsandbytes NF4 double quantization",
+    "compute_dtype": "bfloat16",
+    "thinking": false,
+    "seed": 42,
+    "gpu_budget_gib": 15,
+    "load_seconds": 58.928910969989374,
+    "versions": {
+      "torch": "2.6.0+cu124",
+      "transformers": "5.13.0",
+      "accelerate": "1.16.0",
+      "bitsandbytes": "0.50.2"
+    }
+  },
+  "metrics": {
+    "ndcg@10": {
+      "mean": 0.7107470829696007,
+      "valid_queries": 60
+    },
+    "p@5": {
+      "mean": 0.4133333333333332,
+      "valid_queries": 60
+    },
+    "p@10": {
+      "mean": 0.3316666666666668,
+      "valid_queries": 60
+    },
+    "recall@5": {
+      "mean": 0.1613348036116054,
+      "valid_queries": 56
+    },
+    "recall@10": {
+      "mean": 0.23030511029585712,
+      "valid_queries": 56
+    },
+    "seconds": {
+      "mean": 17.49155980721504,
+      "valid_queries": 60
+    }
+  }
+}
