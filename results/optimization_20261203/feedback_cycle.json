@@ -1,0 +1,550 @@
+{
+  "evidence_type": "synthetic_fixture_not_real_quality",
+  "question": "code generation",
+  "history": [
+    {
+      "version": 1,
+      "question": "code generation",
+      "paper_id": "fixture_1_0",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_0",
+        "title": "Code generation search verifier experiment 0",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 2,
+      "question": "code generation",
+      "paper_id": "fixture_1_1",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_1",
+        "title": "Code generation search verifier experiment 1",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 3,
+      "question": "code generation",
+      "paper_id": "fixture_1_2",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_2",
+        "title": "Code generation search verifier experiment 2",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 4,
+      "question": "code generation",
+      "paper_id": "fixture_1_3",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_3",
+        "title": "Code generation search verifier experiment 3",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 5,
+      "question": "code generation",
+      "paper_id": "fixture_1_4",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_4",
+        "title": "Code generation search verifier experiment 4",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 6,
+      "question": "code generation",
+      "paper_id": "fixture_1_5",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_5",
+        "title": "Code generation search verifier experiment 5",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 7,
+      "question": "code generation",
+      "paper_id": "fixture_1_6",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_6",
+        "title": "Code generation search verifier experiment 6",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 8,
+      "question": "code generation",
+      "paper_id": "fixture_1_7",
+      "decision": "include",
+      "paper_snapshot": {
+        "id": "fixture_1_7",
+        "title": "Code generation search verifier experiment 7",
+        "abstract": "We evaluate code generation search verifier methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 9,
+      "question": "code generation",
+      "paper_id": "fixture_0_0",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_0",
+        "title": "Protein folding molecule biology experiment 0",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 10,
+      "question": "code generation",
+      "paper_id": "fixture_0_1",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_1",
+        "title": "Protein folding molecule biology experiment 1",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 11,
+      "question": "code generation",
+      "paper_id": "fixture_0_2",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_2",
+        "title": "Protein folding molecule biology experiment 2",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 12,
+      "question": "code generation",
+      "paper_id": "fixture_0_3",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_3",
+        "title": "Protein folding molecule biology experiment 3",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 13,
+      "question": "code generation",
+      "paper_id": "fixture_0_4",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_4",
+        "title": "Protein folding molecule biology experiment 4",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 14,
+      "question": "code generation",
+      "paper_id": "fixture_0_5",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_5",
+        "title": "Protein folding molecule biology experiment 5",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 15,
+      "question": "code generation",
+      "paper_id": "fixture_0_6",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_6",
+        "title": "Protein folding molecule biology experiment 6",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    },
+    {
+      "version": 16,
+      "question": "code generation",
+      "paper_id": "fixture_0_7",
+      "decision": "exclude",
+      "paper_snapshot": {
+        "id": "fixture_0_7",
+        "title": "Protein folding molecule biology experiment 7",
+        "abstract": "We evaluate protein folding molecule biology methods in a controlled synthetic experiment."
+      }
+    }
+  ],
+  "policy": {
+    "schema_version": 1,
+    "enabled": true,
+    "status": "enabled",
+    "reason": "Held-out balanced accuracy exceeds 0.5",
+    "question": "code generation",
+    "scope_key": "code generation",
+    "config": {
+      "algorithm": "L2 logistic regression",
+      "hash_dimensions": 128,
+      "epochs": 240,
+      "learning_rate": 0.5,
+      "l2": 0.02,
+      "seed": 42,
+      "minimum_per_class": 6,
+      "holdout_fraction": 0.25,
+      "minimum_holdout_per_class": 2,
+      "maximum_per_class": 256,
+      "learning_weight": 0.2,
+      "activation_balanced_accuracy": 0.5,
+      "abstract_character_budget": 6000
+    },
+    "statistics": {
+      "history_entries": 16,
+      "matching_question_entries": 16,
+      "invalid_entries": 0,
+      "conflicting_papers": 0,
+      "conflicting_content_papers": 0,
+      "duplicate_content_papers": 0,
+      "usable_papers": 16,
+      "selected_papers": 16
+    },
+    "samples": [
+      {
+        "paper_id": "fixture_0_4",
+        "label": 0,
+        "partition": "train",
+        "history_version": 13,
+        "snapshot_sha256": "26ad62a292eef34eb0c496baf017afcaaec257cb2aef47fe3661e407a28e6c6b"
+      },
+      {
+        "paper_id": "fixture_0_1",
+        "label": 0,
+        "partition": "train",
+        "history_version": 10,
+        "snapshot_sha256": "9923061aadb0a0d55a78315ec19a565d8e566c76eaa82317c784b7cdcfbcc11b"
+      },
+      {
+        "paper_id": "fixture_0_7",
+        "label": 0,
+        "partition": "train",
+        "history_version": 16,
+        "snapshot_sha256": "30d03d60b77e1c1ffcc5c786b951a1d50ed9f58704705a590ae4e8526fb6da29"
+      },
+      {
+        "paper_id": "fixture_0_0",
+        "label": 0,
+        "partition": "train",
+        "history_version": 9,
+        "snapshot_sha256": "7078e36a2c2aa45d4847ebb7d2a861fe4f2f91b61931cd179eb7d76c675a221c"
+      },
+      {
+        "paper_id": "fixture_0_3",
+        "label": 0,
+        "partition": "train",
+        "history_version": 12,
+        "snapshot_sha256": "5d6da81b3b553359d7e3add1428c1dc5893750f7ceb105a8a3f7b30d2febff0b"
+      },
+      {
+        "paper_id": "fixture_0_6",
+        "label": 0,
+        "partition": "train",
+        "history_version": 15,
+        "snapshot_sha256": "58fc20cc95e18111186cb476ea1cad84432e1810dec88eb7ccc2f70162d3a50e"
+      },
+      {
+        "paper_id": "fixture_1_0",
+        "label": 1,
+        "partition": "train",
+        "history_version": 1,
+        "snapshot_sha256": "404483f05528276eb6455451896f5f163bdddef74ee78145ea13653d6821283a"
+      },
+      {
+        "paper_id": "fixture_1_4",
+        "label": 1,
+        "partition": "train",
+        "history_version": 5,
+        "snapshot_sha256": "70afee4509e51168a2038f110f3ba1575f1072eb771b8193645aa804be6ebb06"
+      },
+      {
+        "paper_id": "fixture_1_3",
+        "label": 1,
+        "partition": "train",
+        "history_version": 4,
+        "snapshot_sha256": "610e36a707adc53b39e14c3cbf384330dde45a52b78297eb4eb63a5a0e07e8f9"
+      },
+      {
+        "paper_id": "fixture_1_6",
+        "label": 1,
+        "partition": "train",
+        "history_version": 7,
+        "snapshot_sha256": "f98748a0946e075ef124140b5008fdf7cfae290b667d4c6a548263a8e01208c1"
+      },
+      {
+        "paper_id": "fixture_1_5",
+        "label": 1,
+        "partition": "train",
+        "history_version": 6,
+        "snapshot_sha256": "9d3e75b8519999531efa013e91c9474ac65d5428288aefaf0f1b7979cc0f88b2"
+      },
+      {
+        "paper_id": "fixture_1_7",
+        "label": 1,
+        "partition": "train",
+        "history_version": 8,
+        "snapshot_sha256": "70406496a3d69ac44fea38cf2dcd2e4c8f885be06c74e304807edc286dd42a7a"
+      },
+      {
+        "paper_id": "fixture_0_2",
+        "label": 0,
+        "partition": "holdout",
+        "history_version": 11,
+        "snapshot_sha256": "bc69383cb3acc8e6916da8a340a06ab56e00b3a8744b7622394859f44b54eb03"
+      },
+      {
+        "paper_id": "fixture_0_5",
+        "label": 0,
+        "partition": "holdout",
+        "history_version": 14,
+        "snapshot_sha256": "e8a6536ab981335b5bcd4de466743b21cf87fa25bd5192a0bc1222b01ef9c345"
+      },
+      {
+        "paper_id": "fixture_1_2",
+        "label": 1,
+        "partition": "holdout",
+        "history_version": 3,
+        "snapshot_sha256": "b8687682abfc812e69989062c963a4c2ea74bb1bb941338ac6feedaa72cb7e4e"
+      },
+      {
+        "paper_id": "fixture_1_1",
+        "label": 1,
+        "partition": "holdout",
+        "history_version": 2,
+        "snapshot_sha256": "ab0616c7ba55ccdbfd4b4419e5b471998867f446de9c881b8398e303fe215bec"
+      }
+    ],
+    "model": {
+      "weights": [
+        0.7382328597565018,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.11359168677687216,
+        0.0,
+        0.0,
+        -0.6246411729796298,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.6246411729796298,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.05412704737803828,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05412704737803828,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.05412704737803828,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.6246411729796298,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.7382328597565018,
+        0.0,
+        0.0,
+        -0.7382328597565018,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.05412704737803828,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.6246411729796298,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.05412704737803828,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.7382328597565018,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.5472056442261855,
+        1.5472056442261855
+      ],
+      "bias": -1.3098757956432914,
+      "feature_dimensions": 130,
+      "training_papers": 12,
+      "objective_first_last": [
+        0.6931471805599454,
+        0.15405908101448623
+      ]
+    },
+    "validation": {
+      "balanced_accuracy": 1.0,
+      "chance_baseline": 0.5,
+      "holdout_papers": 4,
+      "holdout_per_class": {
+        "0": 2,
+        "1": 2
+      },
+      "predictions": [
+        {
+          "paper_id": "fixture_0_2",
+          "label": 0,
+          "probability": 0.06914081882223053,
+          "predicted": 0
+        },
+        {
+          "paper_id": "fixture_0_5",
+          "label": 0,
+          "probability": 0.06914081882223053,
+          "predicted": 0
+        },
+        {
+          "paper_id": "fixture_1_2",
+          "label": 1,
+          "probability": 0.9367510029080562,
+          "predicted": 1
+        },
+        {
+          "paper_id": "fixture_1_1",
+          "label": 1,
+          "probability": 0.9367510029080562,
+          "predicted": 1
+        }
+      ],
+      "refit_holdout": false
+    },
+    "code_sha256": "7e2a8c2b16e69cd0c6d06745e2fc01813070bedcafa7e44804aba52e816df1eb",
+    "limitation": "Small local held-out preference test; no claim about new domains or summary factuality",
+    "class_counts": {
+      "exclude": 8,
+      "include": 8
+    },
+    "policy_id": "c7a50cbc8f601f40"
+  },
+  "train_holdout_id_overlap": [],
+  "inference_papers_seen_during_training": [],
+  "order_before": [
+    "unseen_protein",
+    "unseen_code"
+  ],
+  "order_after": [
+    "unseen_code",
+    "unseen_protein"
+  ],
+  "reordered_papers": [
+    {
+      "id": "unseen_code",
+      "title": "Code generation search verifier",
+      "abstract": "Search verifier methods for code generation.",
+      "lexical_score": 1.0,
+      "learned_relevance": 0.9519951191518291,
+      "feedback_score": 0.5903990238303658,
+      "feedback_policy_id": "c7a50cbc8f601f40"
+    },
+    {
+      "id": "unseen_protein",
+      "title": "Protein folding molecule biology",
+      "abstract": "Biological molecule structure.",
+      "lexical_score": 1.0,
+      "learned_relevance": 0.0642907045632732,
+      "feedback_score": 0.41285814091265466,
+      "feedback_policy_id": "c7a50cbc8f601f40"
+    }
+  ],
+  "explicit_feedback_order": [
+    "unseen_protein",
+    "unseen_code"
+  ],
+  "explicit_feedback_priority_preserved": true,
+  "software_sha256": "8d1f3ee786d3b9dbd5b04c978ec2fb66532497955d3dbd5095fa296e5a741c23",
+  "limitation": "Constructed separable vocabulary only; no real user preference accuracy or benefit is established"
+}

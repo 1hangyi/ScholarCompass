@@ -1,5 +1,27 @@
 # 排序与并发评测复现说明
 
+## 2026-12-03：离线复核与新增工具验证
+
+历史结果的重新分析见[复核报告](results/retrieval_review_20261203/实验结果与分析.md)。从分享包的逐题表即可校验均值、成对bootstrap、协议一致性和请求计数，并重新绘图：
+
+```bash
+python -m benchmarks.publish_report --from-results results/retrieval_evaluation_20261202 --output results/review_new
+```
+
+绘图需matplotlib；目标目录必须不存在。没有原始排名与标签时，不能从导出表独立重算每题nDCG，只能复核汇总与统计的一致性。
+
+新增工具的无网络、无GPU复现：
+
+```bash
+python -m benchmarks.coordinator_scenario --output runs/coordinator_check.json
+python -m benchmarks.feedback_cycle --output runs/feedback_check.json
+python -m benchmarks.catalog_speed --papers 300 --author-pool 50 --repeats 3 --output runs/catalog_check.json
+```
+
+前两项为明确标注的合成软件场景：分别验证预算内动态分配及反馈训练/保留集/启用/重排闭环，不代表真实召回或用户反馈收益。第三项比较同输入的旧全对版本候选扫描与作者倒排实现，检查输出一致再记录交替执行计时；300篇场景中位约1.515/0.030秒。作者全部重叠时仍可能二次复杂度，不能把50.75倍外推为完整智能体加速。原始实测JSON及代码哈希见results/optimization_20261203/。
+
+下述DORIS/Qwen与真实联网结果属于2026-12-02版本；本次未重跑GPU或网络实验。新增调度与反馈策略尚未在这些公开排序结果上评测，不能归因到新模块。
+
 ## 数据集和用途
 
 采用 [BIRCO DORIS-MAE](https://github.com/BIRCO-benchmark/BIRCO_dataset/tree/main/datasets/doris-mae)，适用于计算机领域复杂研究需求下的论文摘要排序。测试的是给定候选池内的排序质量；不用于证明开放网络召回率、摘要事实正确率或整个智能体任务成功率。

@@ -1,0 +1,440 @@
+{
+  "kind": "synthetic_software_scenario",
+  "network_calls": 0,
+  "model_calls": 0,
+  "scope": "Deterministic budget, coverage, failure and observed marginal-yield routing; not retrieval quality or recall",
+  "checks": {
+    "exactly_six_requests": true,
+    "unique_source_query_pairs": true,
+    "failed_source_not_retried": true,
+    "covered_topic_not_retried": true,
+    "higher_yield_source_preferred": true,
+    "low_yield_source_still_explored": true,
+    "budget_stop": true
+  },
+  "request_count": 6,
+  "natural_cartesian_ceiling": 27,
+  "final_source_statistics": {
+    "arxiv": {
+      "requests": 1,
+      "successes": 0,
+      "failures": 1,
+      "records": 0,
+      "new_unique": 0,
+      "new_identifiers": 0
+    },
+    "openalex": {
+      "requests": 3,
+      "successes": 3,
+      "failures": 0,
+      "records": 5,
+      "new_unique": 3,
+      "new_identifiers": 3
+    },
+    "crossref": {
+      "requests": 2,
+      "successes": 2,
+      "failures": 0,
+      "records": 4,
+      "new_unique": 0,
+      "new_identifiers": 0
+    }
+  },
+  "decisions": [
+    {
+      "round": 0,
+      "budget_total": 6,
+      "budget_used_before": 0,
+      "remaining_before": 6,
+      "uncovered_topics": [
+        "搜索",
+        "验证器",
+        "扩展"
+      ],
+      "disabled_sources": [],
+      "source_statistics": {
+        "arxiv": {
+          "requests": 0,
+          "successes": 0,
+          "failures": 0,
+          "records": 0,
+          "new_unique": 0,
+          "new_identifiers": 0
+        },
+        "openalex": {
+          "requests": 0,
+          "successes": 0,
+          "failures": 0,
+          "records": 0,
+          "new_unique": 0,
+          "new_identifiers": 0
+        },
+        "crossref": {
+          "requests": 0,
+          "successes": 0,
+          "failures": 0,
+          "records": 0,
+          "new_unique": 0,
+          "new_identifiers": 0
+        }
+      },
+      "allocations": [
+        {
+          "source": "arxiv",
+          "query": "search",
+          "topic": "搜索",
+          "query_action": "initial_query",
+          "reason": "explore_source",
+          "candidates": {
+            "arxiv": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.1774,
+              "pending": 0,
+              "score": 1.1774
+            },
+            "openalex": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.1774,
+              "pending": 0,
+              "score": 1.1774
+            },
+            "crossref": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.1774,
+              "pending": 0,
+              "score": 1.1774
+            }
+          }
+        },
+        {
+          "source": "openalex",
+          "query": "verifier",
+          "topic": "验证器",
+          "query_action": "initial_query",
+          "reason": "explore_source",
+          "candidates": {
+            "arxiv": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.0481,
+              "pending": 1,
+              "score": 1.0481
+            },
+            "openalex": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.4823,
+              "pending": 0,
+              "score": 1.4823
+            },
+            "crossref": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.4823,
+              "pending": 0,
+              "score": 1.4823
+            }
+          }
+        },
+        {
+          "source": "crossref",
+          "query": "scaling",
+          "topic": "扩展",
+          "query_action": "initial_query",
+          "reason": "explore_source",
+          "candidates": {
+            "arxiv": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.1774,
+              "pending": 1,
+              "score": 1.1774
+            },
+            "openalex": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.1774,
+              "pending": 1,
+              "score": 1.1774
+            },
+            "crossref": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.6651,
+              "pending": 0,
+              "score": 1.6651
+            }
+          }
+        }
+      ],
+      "stop_reason": null,
+      "round_request_quota": 3,
+      "remaining_after": 3,
+      "deferred": [
+        {
+          "topic": "搜索",
+          "query": "search",
+          "untried_sources": [
+            "openalex",
+            "crossref"
+          ]
+        },
+        {
+          "topic": "验证器",
+          "query": "verifier",
+          "untried_sources": [
+            "arxiv",
+            "crossref"
+          ]
+        },
+        {
+          "topic": "扩展",
+          "query": "scaling",
+          "untried_sources": [
+            "arxiv",
+            "openalex"
+          ]
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "budget_total": 6,
+      "budget_used_before": 3,
+      "remaining_before": 3,
+      "uncovered_topics": [
+        "搜索",
+        "扩展"
+      ],
+      "disabled_sources": [
+        "arxiv"
+      ],
+      "source_statistics": {
+        "arxiv": {
+          "requests": 1,
+          "successes": 0,
+          "failures": 1,
+          "records": 0,
+          "new_unique": 0,
+          "new_identifiers": 0
+        },
+        "openalex": {
+          "requests": 1,
+          "successes": 1,
+          "failures": 0,
+          "records": 2,
+          "new_unique": 2,
+          "new_identifiers": 2
+        },
+        "crossref": {
+          "requests": 1,
+          "successes": 1,
+          "failures": 0,
+          "records": 2,
+          "new_unique": 0,
+          "new_identifiers": 0
+        }
+      },
+      "allocations": [
+        {
+          "source": "openalex",
+          "query": "search",
+          "topic": "搜索",
+          "query_action": "initial_query",
+          "reason": "observed_yield_and_exploration",
+          "candidates": {
+            "openalex": {
+              "expected_new_unique": 2.0,
+              "exploration_bonus": 1.2686,
+              "pending": 0,
+              "score": 3.2686
+            },
+            "crossref": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.2686,
+              "pending": 0,
+              "score": 1.2686
+            }
+          }
+        },
+        {
+          "source": "openalex",
+          "query": "scaling",
+          "topic": "扩展",
+          "query_action": "initial_query",
+          "reason": "observed_yield_and_exploration",
+          "candidates": {
+            "openalex": {
+              "expected_new_unique": 2.0,
+              "exploration_bonus": 1.0929,
+              "pending": 1,
+              "score": 2.0929
+            }
+          }
+        }
+      ],
+      "stop_reason": null,
+      "round_request_quota": 2,
+      "remaining_after": 1,
+      "deferred": [
+        {
+          "topic": "搜索",
+          "query": "search",
+          "untried_sources": [
+            "crossref"
+          ]
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "budget_total": 6,
+      "budget_used_before": 5,
+      "remaining_before": 1,
+      "uncovered_topics": [
+        "搜索"
+      ],
+      "disabled_sources": [
+        "arxiv"
+      ],
+      "source_statistics": {
+        "arxiv": {
+          "requests": 1,
+          "successes": 0,
+          "failures": 1,
+          "records": 0,
+          "new_unique": 0,
+          "new_identifiers": 0
+        },
+        "openalex": {
+          "requests": 3,
+          "successes": 3,
+          "failures": 0,
+          "records": 5,
+          "new_unique": 3,
+          "new_identifiers": 3
+        },
+        "crossref": {
+          "requests": 1,
+          "successes": 1,
+          "failures": 0,
+          "records": 2,
+          "new_unique": 0,
+          "new_identifiers": 0
+        }
+      },
+      "allocations": [
+        {
+          "source": "crossref",
+          "query": "search",
+          "topic": "搜索",
+          "query_action": "initial_query",
+          "reason": "observed_yield_and_exploration",
+          "candidates": {
+            "crossref": {
+              "expected_new_unique": 0.0,
+              "exploration_bonus": 1.395,
+              "pending": 0,
+              "score": 1.395
+            }
+          }
+        }
+      ],
+      "stop_reason": null,
+      "round_request_quota": 1,
+      "remaining_after": 0,
+      "deferred": []
+    },
+    {
+      "round": 3,
+      "budget_total": 6,
+      "budget_used_before": 6,
+      "remaining_before": 0,
+      "uncovered_topics": [
+        "搜索"
+      ],
+      "disabled_sources": [
+        "arxiv"
+      ],
+      "source_statistics": {
+        "arxiv": {
+          "requests": 1,
+          "successes": 0,
+          "failures": 1,
+          "records": 0,
+          "new_unique": 0,
+          "new_identifiers": 0
+        },
+        "openalex": {
+          "requests": 3,
+          "successes": 3,
+          "failures": 0,
+          "records": 5,
+          "new_unique": 3,
+          "new_identifiers": 3
+        },
+        "crossref": {
+          "requests": 2,
+          "successes": 2,
+          "failures": 0,
+          "records": 4,
+          "new_unique": 0,
+          "new_identifiers": 0
+        }
+      },
+      "allocations": [],
+      "stop_reason": "request_budget_exhausted",
+      "remaining_after": 0
+    }
+  ],
+  "observations": [
+    {
+      "index": 0,
+      "source": "arxiv",
+      "status": "error",
+      "records": 0,
+      "new_unique": 0,
+      "net_unique_change": 0,
+      "new_identifiers": 0
+    },
+    {
+      "index": 1,
+      "source": "openalex",
+      "status": "ok",
+      "records": 2,
+      "new_unique": 2,
+      "net_unique_change": 2,
+      "new_identifiers": 2
+    },
+    {
+      "index": 2,
+      "source": "crossref",
+      "status": "ok",
+      "records": 2,
+      "new_unique": 0,
+      "net_unique_change": 0,
+      "new_identifiers": 0
+    },
+    {
+      "index": 3,
+      "source": "openalex",
+      "status": "ok",
+      "records": 2,
+      "new_unique": 0,
+      "net_unique_change": 0,
+      "new_identifiers": 0
+    },
+    {
+      "index": 4,
+      "source": "openalex",
+      "status": "ok",
+      "records": 1,
+      "new_unique": 1,
+      "net_unique_change": 1,
+      "new_identifiers": 1
+    },
+    {
+      "index": 5,
+      "source": "crossref",
+      "status": "ok",
+      "records": 2,
+      "new_unique": 0,
+      "net_unique_change": 0,
+      "new_identifiers": 0
+    }
+  ]
+}

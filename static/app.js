@@ -58,6 +58,28 @@ function makeButton(text, className, name, action) {
   return button;
 }
 function list(value) { return Array.isArray(value) ? value : []; }
+function modelConfigured() { return app.config.model_configured ?? app.config.mode === 'local_llm'; }
+function historicalRun() { return !!app.data.imported_history || app.data.state?.data_mode === 'frozen_selection_evidence_refresh'; }
+function modelRun() { return app.data.state?.mode === 'local_llm'; }
+function renderRuntime() {
+  const configured = modelConfigured();
+  $('runtimeStatus').classList.toggle('retrieval-mode', !configured);
+  $('runtimeTitle').textContent = configured ? '模型调研后端已配置 · 可提交新任务' : '当前仅支持检索与摘要摘录 · 模型未连接';
+  $('runtimeDescription').textContent = configured ? '新任务会执行问题规划、论文筛选、摘要阅读、支持关系审计与综合；执行过程显示在结果页。' :
+    '新任务会检索论文、合并重复记录并摘录摘要；问题拆分、模型阅读、语义审计和跨论文综合暂不可用。历史模型结果仍可查看。';
+  const option = $('ranking').querySelector('option[value="qwen"]');
+  option.disabled = !configured;
+  option.title = configured ? '' : '连接模型后可使用语义重排';
+  if (!configured && $('ranking').value === 'qwen') $('ranking').value = 'lexical';
+  $('rankingHelp').hidden = configured;
+  $('question').placeholder = configured ? '例如：大模型代码生成中，搜索、验证器和迭代修复分别怎样利用推理时计算？' :
+    '无模型时建议输入英文关键词，例如：code generation search verifier';
+  const keywordExamples = ['code generation search verifier', 'long context language model position bias', 'vision language multimodal retrieval'];
+  document.querySelectorAll('[data-example]').forEach((button, index) => {
+    button.dataset.modelExample ??= button.dataset.example;
+    button.dataset.example = configured ? button.dataset.modelExample : keywordExamples[index] || button.dataset.modelExample;
+  });
+}
 function safeUrl(value) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : null; }
   catch (_) { return null; }
@@ -112,7 +134,7 @@ function renderHistory() {
     const button = el('button', undefined, 'history-item' + (item.id === app.runId ? ' selected' : ''));
     button.type = 'button'; button.title = item.question;
     button.append(el('span', item.question || '未命名调研', 'history-title'));
-    const status = statusNames[item.status]?.[0] || '整理中';
+    const status = item.historical ? '历史样例' : statusNames[item.status]?.[0] || '整理中';
     button.append(el('span', `${dateLabel(item.saved_at)} · ${status}`, 'history-date'));
     button.addEventListener('click', () => { showNav(false); loadRun(item.id); });
     $('historyList').append(button);
@@ -125,6 +147,23 @@ function openComposer() {
   $('closeComposer').hidden = !app.runId;
   $('initialEmpty').hidden = true; showNav(false);
   window.scrollTo({top: 0, behavior: 'smooth'}); $('question').focus();
+}
+function editCurrentResearch() {
+  const state = app.data.state || {}, budgets = state.budgets || {};
+  openComposer();
+  $('question').value = state.question || '';
+  if (state.year_from) $('yearFrom').value = state.year_from;
+  if (state.year_to) $('yearTo').value = state.year_to;
+  for (const [id, value] of [['topK', budgets.top_k], ['rounds', budgets.rounds]]) {
+    if ([...$(id).options].some(option => option.value === String(value))) $(id).value = value;
+  }
+  if (list(budgets.sources).length) document.querySelectorAll('input[name=source]').forEach(input => { input.checked = budgets.sources.includes(input.value); });
+  const requested = budgets.request_budget_requested;
+  $('requestBudget').value = [...$('requestBudget').options].some(option => option.value === String(requested)) ? String(requested) : '';
+  const mode = state.data_mode;
+  $('mode').value = mode === 'replay' ? 'replay' : 'live';
+  $('ranking').value = modelConfigured() && budgets.ranking_mode === 'qwen' ? 'qwen' : 'lexical';
+  settingsDescription();
 }
 function settingsDescription() {
   $('settingsDescription').textContent = `${$('yearFrom').value}—${$('yearTo').value} · 精选${$('topK').value}篇`;
@@ -146,7 +185,7 @@ async function markPaper(paper, decision) {
     await api('/api/feedback', {run_id: runId, paper_id: paper.id, decision, note: ''});
     app.decisions.set(paper.id, decision);
     if (runId === app.runId) renderPapers();
-    toast(decision === 'include' ? '已标记为相关，下次检索相同论文时优先保留。' : '已标记为不相关，下次检索相同论文时将排除。');
+    toast(decision === 'include' ? '已标记为相关。点击“使用反馈重新运行”，下次遇到相同论文时优先保留。' : '已标记为不相关。点击“使用反馈重新运行”，下次遇到相同论文时将排除。');
   } catch (error) { toast(friendlyError(error)); }
 }
 function paperCard(paper, card, index) {
@@ -229,8 +268,8 @@ function renderSummary() {
     target.append(el('p', app.data.active ? '论文阅读完成后，我们会汇总主要方法与发现。' : '目前可先浏览论文列表和对应摘要。', 'document-subtitle'));
     return;
   }
-  target.append(el('h2', '研究脉络与关键发现'));
-  target.append(el('p', '依据本轮论文摘要整理 · 建议结合全文确认适用条件', 'document-subtitle'));
+  target.append(el('h2', modelRun() ? '研究脉络与关键发现' : '摘要摘录与阅读清单'));
+  target.append(el('p', modelRun() ? '依据本轮论文摘要整理 · 建议结合全文确认适用条件' : '本次未运行模型综合，可查看论文摘要及原文。', 'document-subtitle'));
   const papers = paperMap();
   for (const part of reportSections(app.data.report)) {
     if (part.title === '建议阅读顺序') continue;
@@ -308,10 +347,13 @@ function openEvidence(id) {
 
 const actionNames = {
   start: '整理研究问题', search_round: '查找相关论文', source_result: '获取文献记录',
+  plan_completed: '形成研究子题与检索计划', screening_started: '开始判断候选论文的相关性', screening_completed: '完成本轮论文筛选',
+  paper_reading_started: '开始整理一篇论文的摘要', synthesis_started: '开始综合已通过检查的证据', synthesis_completed: '完成综合主题',
   deduplicate_and_rank: '合并重复记录，筛选相关论文', coverage_checked: '检查研究方向的覆盖情况',
   stop_search: '完成本轮文献检索', card_repair: '重新定位原文依据', paper_card_completed: '完成一篇论文的内容整理',
   semantic_audit_started: '对照原文检查总结', semantic_audit_completed: '完成总结与原文的对应检查',
   semantic_reranked: '结合研究需求调整阅读顺序', frozen_evidence_refresh: '重新核对已选论文的原文依据',
+  adaptive_allocation: '按资料缺口分配检索请求', feedback_policy: '检查历史反馈的学习效果',
   exported: '生成调研资料', failed: '调研中断'
 };
 function renderActivity() {
@@ -327,11 +369,20 @@ function renderActivity() {
     if (event.source) copy.append(el('p', `${sourceNames[event.source] || event.source} · ${event.status === 'ok' ? `找到${event.count || 0}条记录` : '暂时无法获取'}`));
     if (event.action === 'search_round' && event.reason === 'uncovered_topics') copy.append(el('p', '部分研究方向资料不足，正在扩大查询范围。'));
     if (event.action === 'deduplicate_and_rank') copy.append(el('p', `合并后${event.unique}篇候选文献。`));
+    if (event.action === 'adaptive_allocation' && event.decision?.allocations?.length) {
+      copy.append(el('p', `本轮安排${event.decision.allocations.length}次来源查询，剩余请求预算${event.decision.remaining_after}次。`));
+    }
+    if (event.action === 'feedback_policy') {
+      const message = event.enabled ? '历史反馈通过保留集检查，将用于调整本题的候选顺序。' :
+        event.status === 'validation_rejected' ? '历史反馈的验证效果不足，本次沿用原有排序。' : '本题的反馈样本还不足，本次沿用原有排序。';
+      copy.append(el('p', message));
+    }
     row.append(copy); target.append(row);
   }
   const debug = el('details'); debug.append(el('summary', '开发者详情'));
   debug.append(el('pre', JSON.stringify({model: app.config.model, state: app.data.state, coverage: app.data.coverage,
-    source_requests: app.data.source_requests, possible_versions: app.data.possible_versions, semantic_audit: app.data.semantic_audit}, null, 2)));
+    source_requests: app.data.source_requests, possible_versions: app.data.possible_versions, semantic_audit: app.data.semantic_audit,
+    coordinator_decisions: app.data.coordinator_decisions, feedback_policy: app.data.feedback_policy}, null, 2)));
   target.append(debug);
 }
 function openActivity() { renderActivity(); if (!$('activityDialog').open) $('activityDialog').showModal(); }
@@ -344,11 +395,94 @@ function progressText() {
   if (last.action === 'card_repair') return ['正在核对原文依据', '部分内容需要重新定位对应片段。'];
   return ['正在查找并筛选相关论文', '会合并不同来源的重复记录，并保留相关结果。'];
 }
+function renderExecution() {
+  const data = app.data, state = data.state || {}, events = list(data.events), calls = list(state.model_calls);
+  const topics = list(data.plan?.topics), traces = list(data.source_requests), cards = list(data.cards);
+  const claims = cards.flatMap(card => list(card.claims));
+  const checks = list(data.semantic_audit?.checks).length ? list(data.semantic_audit.checks) : claims.map(claim => claim.semantic_review).filter(Boolean);
+  const themes = list(data.synthesis?.themes), counts = state.counts || {};
+  const hasCall = role => calls.some(call => call.role === role);
+  const hasEvent = action => events.some(event => event.action === action);
+  const active = !!data.active, model = modelRun(), historical = historicalRun();
+  const unavailable = new Set(['metadata_only', 'evidence_unavailable']);
+  const readCount = Math.max(cards.filter(card => !unavailable.has(card.audit_status)).length,
+    events.filter(event => event.action === 'paper_card_completed' && !unavailable.has(event.audit_status)).length);
+  const successful = traces.filter(trace => trace.status === 'ok').length;
+  const failed = traces.filter(trace => trace.status === 'error').length;
+  const concerns = checks.filter(check => check.verdict !== 'supported').length;
+  const last = events[events.length - 1];
+  $('executionSummary').textContent = historical ? '历史调研记录 · 查看归档产出，本页没有重新执行这些步骤。' :
+    active ? '本次任务正在执行。下面的状态与数字来自已保存的执行记录。' :
+    model ? '本次模型任务的实际产出；支持关系仍需要人工核对。' : '本次执行了检索、排序和摘要摘录；模型阅读、语义审计与综合未启用。';
+  $('executionPanel').classList.toggle('historical-execution', historical);
+  const stage = (produced, started, skipped = false) => skipped ? ['skipped', '未启用'] :
+    produced ? ['done', historical ? '归档产出' : '已产出'] : active && started ? ['active', '执行中'] : ['pending', active ? '待执行' : '无产出'];
+  const steps = [
+    {name: model ? '规划 · Planner' : '查询准备', ...{status: stage(topics.length > 0, last?.role === 'planner')},
+      detail: topics.length ? `${topics.length}个子题${historical && !hasCall('planner') ? ' · 沿用冻结计划' : model ? '' : ' · 原问题直接检索'}` : '等待检索计划'},
+    {name: '检索 · Searcher', status: stage(traces.length > 0, last?.role === 'searcher' || hasEvent('search_round')),
+      detail: traces.length ? `${traces.length}次请求 · ${successful}成功 / ${failed}失败` : '等待来源返回记录'},
+    {name: model ? '筛选 · Screener' : '去重与关键词排序', status: stage(counts.unique !== undefined || data.selected !== undefined || hasEvent('screening_completed'), hasEvent('screening_started') || hasEvent('deduplicate_and_rank')),
+      detail: counts.unique !== undefined ? `${counts.unique}篇候选 · 精选${counts.selected ?? list(data.selected).length}篇` : '等待候选论文'},
+    {name: model ? '阅读 · Reader' : '摘要摘录', status: stage(readCount > 0, last?.role === 'reader'),
+      detail: readCount ? `${readCount}篇${model ? '证据卡' : '摘要记录'}${claims.length ? ` · ${claims.length}条${model ? '论断' : '摘录'}` : ''}` : '等待可阅读摘要'},
+    {name: '语义审计 · Auditor', status: stage(checks.length > 0 || hasEvent('semantic_audit_completed'), hasEvent('semantic_audit_started'), !model),
+      detail: !model ? '未运行模型支持关系判断' : checks.length ? `${checks.length}条支持检查 · ${concerns}条存疑` : '等待可审计证据'},
+    {name: '综合 · Synthesizer', status: stage(hasCall('synthesizer') || themes.length > 0 || hasEvent('synthesis_completed'), hasEvent('synthesis_started'), !model),
+      detail: !model ? '未生成跨论文模型综述' : themes.length ? `${themes.length}个综合主题 · 可查看调研综述` : hasCall('synthesizer') ? '已生成综合结果 · 可查看调研综述' : '等待通过审计的卡片'}
+  ];
+  $('executionSteps').replaceChildren();
+  for (const [index, step] of steps.entries()) {
+    const [css, label] = step.status;
+    const item = el('li', undefined, 'execution-step ' + css);
+    item.dataset.stage = ['planner', 'searcher', 'screener', 'reader', 'auditor', 'synthesizer'][index];
+    item.dataset.status = css;
+    const heading = el('div', undefined, 'execution-step-heading');
+    heading.append(el('strong', step.name), el('span', label, 'execution-step-status'));
+    item.append(heading, el('p', step.detail)); $('executionSteps').append(item);
+  }
+  const evidence = $('executionEvidence'); evidence.replaceChildren();
+  if (topics.length) {
+    const section = el('div'); section.append(el('h3', model ? '拆分出的研究子题' : '本次检索问题'));
+    const values = el('ul', undefined, 'execution-topics');
+    for (const topic of topics) values.append(el('li', topic.name || topic.query));
+    section.append(values); evidence.append(section);
+  }
+  if (traces.length) {
+    const section = el('div'); section.append(el('h3', '来源实际返回'));
+    const sources = [...new Set(traces.map(trace => trace.source))];
+    const values = el('div', undefined, 'execution-source-list');
+    for (const source of sources) {
+      const requests = traces.filter(trace => trace.source === source);
+      const ok = requests.filter(trace => trace.status === 'ok').length;
+      const errors = requests.filter(trace => trace.status === 'error').length;
+      const records = requests.reduce((total, trace) => total + (Number(trace.count) || 0), 0);
+      values.append(el('span', `${sourceNames[source] || source}：${records}条记录 · ${ok}成功${errors ? ` / ${errors}失败` : ''}`, errors ? 'source-observation concern' : 'source-observation'));
+    }
+    section.append(values); evidence.append(section);
+  }
+  const decisions = list(data.coordinator_decisions?.decisions);
+  if (decisions.length) {
+    const latest = decisions[decisions.length - 1];
+    const reasons = {all_topics_have_lexical_matches_not_exhaustive: '各子题已有关键词匹配结果', request_budget_exhausted: '来源请求预算用尽',
+      round_budget_exhausted: '达到检索轮数上限', no_available_source: '暂无可用来源', no_new_query_or_available_source: '没有新的可执行查询'};
+    const allocations = decisions.reduce((total, decision) => total + list(decision.allocations).length, 0);
+    evidence.append(el('p', `自适应调度：已分配${allocations}次请求，剩余${latest.remaining_after ?? 0}次。${reasons[latest.stop_reason] ? '停止原因：' + reasons[latest.stop_reason] + '。' : ''}`, 'execution-note'));
+  }
+  const policy = data.feedback_policy;
+  if (policy) {
+    const labels = policy.class_counts || {}, positive = Number(labels.include) || 0, negative = Number(labels.exclude) || 0;
+    const outcome = policy.enabled ? '保留集检查通过，已融合学习排序' : policy.status === 'validation_rejected' ? '保留集效果未达门槛，沿用原排序' : '样本不足，尚未启用学习排序';
+    evidence.append(el('p', `反馈学习：本题可用标签相关${positive}篇、不相关${negative}篇；${outcome}。`, 'execution-note'));
+  }
+  $('feedbackGuide').textContent = '逐篇核对并标记相关性，再用同一问题重新运行。明确标签对相同论文生效；轻量学习需同题每类至少6篇标签并通过验证。调整问题会启动独立任务，当前不支持连续聊天追问。';
+  for (const id of ['refineResearch', 'repeatResearch']) $(id).disabled = active || !state.question;
+}
 function renderResults() {
   const data = app.data, state = data.state || {}, selected = list(data.selected), papers = list(data.papers);
   $('results').hidden = app.editing; $('initialEmpty').hidden = true;
-  $('resultTitle').textContent = data.active ? '正在整理你的调研' : '调研结果';
-  $('resultEyebrow').textContent = data.active ? '寻找值得阅读的论文' : '你的研究资料';
+  $('resultTitle').textContent = data.active ? '正在整理你的调研' : historicalRun() ? '历史调研结果' : '调研结果';
+  $('resultEyebrow').textContent = data.active ? '寻找值得阅读的论文' : historicalRun() ? '历史样例 · 非本次实时执行' : '你的研究资料';
   $('resultQuestion').textContent = state.question || '正在准备文献检索…';
   const [name, css] = statusNames[state.status] || ['准备中', 'running'];
   $('status').textContent = name; $('status').className = 'status-pill ' + css;
@@ -370,6 +504,7 @@ function renderResults() {
   $('resultNotice').textContent = notices.join(' '); $('resultNotice').hidden = !notices.length;
   $('exportMenu').hidden = app.editing || data.active || !data.report;
   $('exportZip').href = '/api/download?id=' + encodeURIComponent(app.runId);
+  renderExecution();
   renderContent();
   if ($('activityDialog').open) renderActivity();
 }
@@ -401,7 +536,8 @@ async function startResearch() {
   $('start').disabled = true; showError('');
   try {
     const result = await api('/api/run', {question, year_from: Number($('yearFrom').value), year_to: Number($('yearTo').value),
-      top_k: Number($('topK').value), rounds: Number($('rounds').value), sources, mode: $('mode').value, ranking: $('ranking').value});
+      top_k: Number($('topK').value), rounds: Number($('rounds').value), sources, mode: $('mode').value, ranking: $('ranking').value,
+      request_budget: $('requestBudget').value ? Number($('requestBudget').value) : null});
     app.config.recent_runs = [{id: result.id, question, status: 'running', saved_at: Date.now() / 1000}, ...list(app.config.recent_runs)].slice(0, 8);
     setView('papers'); loadRun(result.id);
   } catch (error) { showError(friendlyError(error)); $('start').disabled = false; }
@@ -430,6 +566,9 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 $('filter').addEventListener('input', () => { app.pageSize = 20; renderPapers(); }); $('sort').addEventListener('change', renderPapers);
 $('loadMore').addEventListener('click', () => { app.pageSize += 20; renderPapers(); });
 $('activityButton').addEventListener('click', openActivity); $('progressDetails').addEventListener('click', openActivity);
+$('executionDetails').addEventListener('click', openActivity);
+$('refineResearch').addEventListener('click', editCurrentResearch);
+$('repeatResearch').addEventListener('click', () => { editCurrentResearch(); startResearch(); });
 $('navToggle').addEventListener('click', () => showNav(true)); $('navScrim').addEventListener('click', () => showNav(false));
 $('exportReport').addEventListener('click', () => downloadBlob('调研报告.md', app.data.report || '', 'text/markdown;charset=utf-8'));
 $('exportPapers').addEventListener('click', exportPapers);
@@ -443,6 +582,7 @@ hydrateIcons();
 async function initialize() {
   try {
     app.config = await api('/api/config');
+    renderRuntime();
     $('yearTo').value = app.config.year; $('yearFrom').value = Math.max(1900, app.config.year - 4);
     for (const source of list(app.config.sources)) {
       const label = el('label'), input = el('input'); input.type = 'checkbox'; input.name = 'source'; input.value = source; input.checked = true;
@@ -452,8 +592,13 @@ async function initialize() {
     const recent = list(app.config.recent_runs);
     const remembered = recent.some(item => item.id === app.runId) ? app.runId : '';
     const id = app.config.active_run || remembered || recent[0]?.id;
-    if (id) loadRun(id);
+    if (new URLSearchParams(window.location.search).get('new') === '1') { app.runId = ''; persistRun(); openComposer(); }
+    else if (id) loadRun(id);
     else openComposer();
-  } catch (error) { showError(friendlyError(error)); openComposer(); }
+  } catch (error) {
+    $('runtimeTitle').textContent = '调研服务未连接';
+    $('runtimeDescription').textContent = '启动网页服务后刷新页面，再提交新的研究问题。';
+    showError(friendlyError(error)); openComposer();
+  }
 }
 initialize();

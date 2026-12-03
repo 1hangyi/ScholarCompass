@@ -24,7 +24,7 @@ class Agent:
         for attempt in range(2):
             start = time.monotonic()
             text, usage = self.backend(messages, SimpleNamespace(max_tokens=max_tokens, timeout=120))
-            record = {"role": role, "format_attempt": attempt, "messages": messages, "response": text,
+            record = {"role": role, "format_attempt": attempt, "messages": [dict(m) for m in messages], "response": text,
                       "usage": usage, "seconds": time.monotonic() - start}
             self.calls.append(record)
             file = self.output / f"agent_{len(self.calls):02d}_{role}.json"
@@ -149,6 +149,9 @@ def audit_card(card, paper, evidence):
     problems = []
     if card.get("paper_id") != paper["id"]:
         problems.append("wrong_paper_id")
+    limitations = card.get("limitations", [])
+    if not isinstance(limitations, list) or any(not isinstance(item, str) for item in limitations):
+        problems.append("invalid_limitations")
     claims = card.get("claims")
     if not isinstance(claims, list) or not 1 <= len(claims) <= 3:
         return problems + ["no_evidence_backed_claims"]

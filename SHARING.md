@@ -5,9 +5,10 @@
 ## 优先查看
 
 1. README.md：功能、入口与边界。
-2. results/retrieval_evaluation_20261202/实验结果与分析.md：60题排序结果、图表、并发计时与限制。
-3. BENCHMARKS.md：数据版本、指标公式、复现命令。
-4. DESIGN.md、DEPLOYMENT.md、TEST_REPORT.md：设计、运行和验证情况。
+2. results/optimization_20261203/实质优化与验证.md：新增自适应调度、反馈学习闭环、代码修复及合成验证。
+3. results/retrieval_review_20261203/实验结果与分析.md：60题历史排序结果复核、图表、质量/延迟折中与限制。
+4. BENCHMARKS.md：数据版本、指标公式、复现命令。
+5. DESIGN.md、DEPLOYMENT.md、TEST_REPORT.md：设计、运行和验证情况。
 
 ## 先看现成样例
 
@@ -38,7 +39,22 @@ python -m benchmarks.prepare_doris
 python tests/browser_smoke.py --fixture examples/codegen_evidence_v3
 ```
 
-结果图表已提供PNG和PDF。需要重生成图表时另安装matplotlib，publish_report程序读取原始runs目录中的实验记录；上传包提供的是整理后的结果，未包含所有原始模型日志。完整原始记录目前保留在实验负责人电脑和服务器中。
+结果图表已提供PNG和PDF。重新生成历史报告与图表只需可选依赖matplotlib，无需GPU、数据下载或私有runs：
+
+```bash
+python -m benchmarks.publish_report --from-results results/retrieval_evaluation_20261202 --output results/review_new
+```
+
+生成前会复算均值、成对区间和计时汇总，拒绝不一致证据。导出表无法独立重算每题nDCG原值；完整排名和模型原始日志仍在实验负责人归档中。已有结果目录不覆盖。
+
+本地重新打包及校验：
+
+```bash
+python tools/package_share.py --output ../ScholarCompass-optimized.zip
+python tools/package_share.py --verify ../ScholarCompass-optimized.zip
+```
+
+打包优先读取examples中的完成样例；生成逐文件SHA256清单，相同输入在同一运行环境下得到相同压缩包。已存在输出拒绝覆盖。用户反馈、训练快照、运行日志和模型仍留在私有运行目录，不进入分享包。
 
 ## 团队最后要完成
 

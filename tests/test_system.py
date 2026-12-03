@@ -276,16 +276,29 @@ class WebTests(unittest.TestCase):
                     with urlopen(req, timeout=5) as response:
                         return json.load(response)
                 try:
-                    key = request("/api/run", {"question": "search verifier", "top_k": 2, "rounds": 1})["id"]
+                    key = request("/api/run", {"question": "search verifier", "top_k": 2, "rounds": 1,
+                                              "request_budget": 1})["id"]
                     for _ in range(100):
                         state = request("/api/status?id=" + key)
                         if not state["active"]:
                             break
                         time.sleep(.02)
                     self.assertEqual(state["state"]["status"], "completed_needs_review", state["state"].get("error"))
+                    self.assertEqual(len(state["source_requests"]), 1)
+                    self.assertIn("coordinator_decisions", state)
+                    self.assertFalse(state["feedback_policy"]["enabled"])
                     paper_id = state["selected"][0]["id"]
                     result = request("/api/feedback", {"run_id": key, "paper_id": paper_id, "decision": "exclude"})
                     self.assertEqual(result["version"], 1)
+                    saved_feedback = json.loads((root / "feedback/decisions.json").read_text(encoding="utf-8"))
+                    sample = saved_feedback["history"][-1]
+                    self.assertEqual(sample["question"], "search verifier")
+                    self.assertEqual(sample["paper_snapshot"]["id"], paper_id)
+                    self.assertEqual(sample["paper_snapshot"]["abstract"], state["selected"][0]["abstract"])
+                    with self.assertRaises(HTTPError) as invalid_budget:
+                        request("/api/run", {"question": "search verifier", "request_budget": 1.5})
+                    self.assertEqual(invalid_budget.exception.code, 400)
+                    invalid_budget.exception.close()
                     with urlopen(base + "/api/download?id=" + key, timeout=5) as response:
                         self.assertIn("report.md", zipfile.ZipFile(io.BytesIO(response.read())).namelist())
                     bad = Request(base + "/api/run", b"{}", {"Origin": "https://example.org"})

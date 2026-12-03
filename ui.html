@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ScholarCompass · 论文研究助手</title>
   <link rel="icon" type="image/svg+xml" href="/static/compass.svg">
-  <link rel="stylesheet" href="/static/styles.css?v=2">
-  <script defer src="/static/app.js?v=2"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+  <script defer src="/static/app.js?v=3"></script>
 </head>
 <body>
   <button class="nav-scrim" id="navScrim" aria-label="关闭导航" hidden></button>
@@ -29,15 +29,20 @@
       </div>
     </header>
     <main class="main-content">
+      <section class="runtime-status" id="runtimeStatus" aria-label="当前运行模式" aria-live="polite">
+        <span class="runtime-indicator" aria-hidden="true"></span><div><strong id="runtimeTitle">正在检查运行模式…</strong><p id="runtimeDescription">确认模型连接后，即可开始新的调研任务。</p></div>
+      </section>
       <section class="composer" id="composer" hidden aria-labelledby="composerTitle">
         <div class="composer-heading"><div><span class="eyebrow">从一个好问题开始</span><h1 id="composerTitle">你想探索什么研究方向？</h1><p>描述你的问题，我们帮你查找论文、整理方法与关键发现。</p></div><button class="icon-button" id="closeComposer" aria-label="收起新建调研" hidden><span data-icon="close"></span></button></div>
+        <p class="interaction-guide" id="composerHelp">一次输入一个调研任务，点击“开始调研”后查看各阶段产出。结果可逐篇核对、标记相关性，再调整问题或使用反馈重新运行；当前不支持连续聊天追问。</p>
         <label class="sr-only" for="question">研究问题</label><textarea id="question" rows="4" maxlength="2000" placeholder="例如：大模型代码生成中，搜索、验证器和迭代修复分别怎样利用推理时计算？"></textarea>
         <div class="example-questions"><span>试试这些方向</span><button data-example="调研大模型代码生成中的推理时计算扩展，比较搜索、验证器和迭代修复方法。">代码生成</button><button data-example="调研长上下文语言模型的位置偏差及其缓解方法，重点比较评价方式与适用条件。">长上下文</button><button data-example="调研视觉语言模型用于多模态检索的方法，比较表示学习、检索架构和评价基准。">多模态检索</button></div>
         <details class="search-settings" id="searchSettings"><summary><span data-icon="sliders"></span>检索设置<span class="settings-description" id="settingsDescription">近五年 · 精选3篇</span><span data-icon="chevronDown"></span></summary><div class="settings-grid">
           <fieldset><legend>发表年份</legend><div class="year-fields"><label><span class="sr-only">起始年份</span><input id="yearFrom" type="number" min="1900" value="2022"></label><span>—</span><label><span class="sr-only">结束年份</span><input id="yearTo" type="number" value="2026"></label></div></fieldset>
           <label>重点阅读<select id="topK"><option value="3">3篇论文</option><option value="5">5篇论文</option><option value="8">8篇论文</option></select></label>
           <fieldset class="source-setting"><legend>检索来源</legend><div id="sources" class="source-options"></div></fieldset>
-        </div><details class="advanced-settings"><summary>更多选项</summary><div class="settings-grid"><label>检索轮数上限<select id="rounds"><option value="1">1轮</option><option value="2" selected>2轮</option><option value="3">3轮</option></select></label><label>数据获取<select id="mode"><option value="live">联网检索</option><option value="replay">使用已有检索缓存</option></select></label><label>论文排序<select id="ranking"><option value="lexical">关键词匹配</option><option value="qwen">语义重排（耗时更长）</option></select></label></div></details></details>
+        </div><details class="advanced-settings"><summary>更多选项</summary><div class="settings-grid"><label>检索轮数上限<select id="rounds"><option value="1">1轮</option><option value="2" selected>2轮</option><option value="3">3轮</option></select></label><label>来源请求上限<select id="requestBudget"><option value="" selected>自动分配</option><option value="6">最多6次</option><option value="12">最多12次</option><option value="18">最多18次</option></select></label><label>数据获取<select id="mode"><option value="live">联网检索</option><option value="replay">使用已有检索缓存</option></select></label><label>论文排序<select id="ranking"><option value="lexical">关键词匹配</option><option value="qwen">语义重排（耗时更长）</option></select></label></div></details></details>
+        <p class="ranking-help" id="rankingHelp" hidden>当前未连接模型，语义重排不可用；新任务将执行多源检索、去重和摘要摘录。</p>
         <div class="composer-footer"><span>总结基于可获取的论文摘要</span><button class="button primary" id="start"><span>开始调研</span><span data-icon="arrowRight"></span></button></div>
       </section>
       <div class="error-message" id="error" role="alert" hidden></div>
@@ -46,6 +51,12 @@
         <div class="result-meta" id="resultMeta"></div>
         <div class="progress-panel" id="progress" hidden><span class="loading-ring" aria-hidden="true"></span><div><strong id="progressTitle">正在查找相关论文</strong><p id="progressDescription">完成后，论文与总结会显示在这里。</p></div><button class="text-button" id="progressDetails">查看进度</button></div>
         <div class="result-notice" id="resultNotice" hidden></div>
+        <section class="execution-panel" id="executionPanel" aria-labelledby="executionTitle">
+          <div class="execution-heading"><div><h2 id="executionTitle">智能体执行过程</h2><p id="executionSummary"></p></div><button class="text-button" id="executionDetails">查看完整记录</button></div>
+          <ol class="execution-steps" id="executionSteps" aria-label="真实执行阶段"></ol>
+          <div class="execution-evidence" id="executionEvidence"></div>
+          <div class="research-followup"><p id="feedbackGuide">核对论文后标记“有帮助”或“不相关”，后续任务会读取反馈。</p><div><button class="button secondary" id="refineResearch">调整问题再调研</button><button class="button secondary" id="repeatResearch">使用反馈重新运行</button></div></div>
+        </section>
         <div class="results-toolbar"><div class="tabs" role="tablist" aria-label="调研内容"><button id="tabPapers" role="tab" aria-selected="true" data-view="papers">精选论文<span id="paperCount"></span></button><button id="tabSummary" role="tab" aria-selected="false" data-view="summary">调研综述</button><button id="tabAll" role="tab" aria-selected="false" data-view="all">全部候选<span id="candidateCount"></span></button></div><label class="result-search" id="resultSearch"><span data-icon="search"></span><input id="filter" type="search" placeholder="筛选标题、作者" aria-label="筛选结果中的标题或作者"></label></div>
         <div class="list-heading" id="listHeading"><span id="listDescription">与你的问题相关的重点论文</span><label class="sort-control">排序<select id="sort" aria-label="论文排序"><option value="relevance">相关性</option><option value="newest">最新发表</option></select></label></div>
         <section id="papers" aria-label="论文列表"></section><section class="summary-document" id="summary" hidden aria-label="调研综述"></section>

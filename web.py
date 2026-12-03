@@ -1,10 +1,12 @@
 """Loopback demo application. Inference jobs are serialized; source calls have separate queues."""
 import argparse
 from datetime import datetime
+import errno
 import io
 import json
 from pathlib import Path
 import re
+import sys
 import threading
 import time
 import uuid
@@ -59,16 +61,21 @@ def serve(args, backend=None, on_ready=None, client_factory=None):
                         if re.fullmatch("[0-9a-f]{32}", directory.name) and state_path.exists():
                             state = json.loads(state_path.read_text(encoding="utf-8"))
                             recent.append({"id": directory.name, "question": state.get("question", ""),
-                                           "status": state.get("status", ""), "saved_at": state_path.stat().st_mtime})
+                                           "status": state.get("status", ""), "saved_at": state_path.stat().st_mtime,
+                                           "historical": (directory / "imported_history.json").is_file()})
                         if len(recent) >= 8:
                             break
-                    return self.send({"model": "Qwen3-8B" if backend else "none", "mode": "local_llm" if backend else "retrieval_only",
+                    return self.send({"model": getattr(args, "model", "Qwen3-8B") if backend else "none", "mode": "local_llm" if backend else "retrieval_only",
+                                      "model_configured": backend is not None,
+                                      "capabilities": {"planning": backend is not None, "semantic_screening": backend is not None,
+                                                       "semantic_audit": backend is not None, "synthesis": backend is not None,
+                                                       "feedback_learning": True},
                                       "sources": NAMES, "active_run": active["id"], "model_busy": active["experiment"],
                                       "year": datetime.now().year, "recent_runs": recent})
                 folder = self.folder(parse_qs(url.query).get("id", [""])[0])
                 if url.path == "/api/status":
                     data = {"active": active["id"] == folder.name}
-                    for name in ("state", "plan", "events", "papers", "selected", "cards", "coverage", "possible_versions", "semantic_audit", "source_requests"):
+                    for name in ("state", "plan", "events", "papers", "selected", "cards", "coverage", "possible_versions", "semantic_audit", "source_requests", "coordinator_decisions", "feedback_policy", "synthesis", "refresh_provenance", "imported_history"):
                         path = folder / (name + ".json")
                         if path.exists():
                             data[name] = json.loads(path.read_text(encoding="utf-8"))
@@ -131,6 +138,8 @@ def serve(args, backend=None, on_ready=None, client_factory=None):
                     note = data.get("note", "")
                     if not isinstance(note, str) or len(note) > 1000:
                         raise ValueError("Feedback note must be <=1000 characters")
+                    run_state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+                    paper = next(p for p in papers if p["id"] == data["paper_id"])
                     with mutex:
                         feedback_path = ROOT / "feedback/decisions.json"
                         feedback_path.parent.mkdir(exist_ok=True)
@@ -138,7 +147,9 @@ def serve(args, backend=None, on_ready=None, client_factory=None):
                         previous["version"] += 1
                         previous["decisions"][data["paper_id"]] = data["decision"]
                         previous["history"].append({"version": previous["version"], "run_id": data["run_id"],
-                            "paper_id": data["paper_id"], "decision": data["decision"], "note": note, "time": time.time()})
+                            "paper_id": data["paper_id"], "decision": data["decision"], "note": note, "time": time.time(),
+                            "question": run_state.get("question", ""),
+                            "paper_snapshot": {field: paper.get(field, "") for field in ("id", "title", "abstract")}})
                         write_json(feedback_path, previous)
                     return self.send({"version": previous["version"], "effect": "next_run"})
                 if self.path != "/api/run":
@@ -149,16 +160,22 @@ def serve(args, backend=None, on_ready=None, client_factory=None):
                 sources = data.get("sources", list(NAMES))
                 mode = data.get("mode", "live")
                 ranking_mode = data.get("ranking", "lexical")
+                request_budget = data.get("request_budget")
+                if request_budget is not None and (type(request_budget) is not int or not 1 <= request_budget <= 27):
+                    raise ValueError("Request budget must be an integer from 1 to 27")
                 if not isinstance(question, str) or not 1 <= len(question.strip()) <= 2000 or not 1900 <= y1 <= y2 <= datetime.now().year:
                     raise ValueError("Check the research question and year range")
                 if not 1 <= top_k <= 10 or not 1 <= rounds <= 3 or not isinstance(sources, list) or not sources or any(s not in NAMES for s in sources) or mode not in ("live", "replay") or ranking_mode not in ("lexical", "qwen"):
                     raise ValueError("Invalid budget or source selection")
+                if ranking_mode == "qwen" and backend is None:
+                    raise ValueError("Semantic reranking requires a configured model backend")
                 with mutex:
                     if active["id"] or active["experiment"]:
                         return self.send({"error": "Another job is running; wait for completion"}, 409)
                     key = uuid.uuid4().hex
                     client = client_factory(mode) if client_factory else SourceClient(ROOT / "cache", mode)
-                    job = Research(jobs / key, client, backend, top_k, rounds, sources, ROOT / "feedback/decisions.json", ranking_mode=ranking_mode)
+                    job = Research(jobs / key, client, backend, top_k, rounds, sources, ROOT / "feedback/decisions.json",
+                                   ranking_mode=ranking_mode, request_budget=request_budget)
                     active["id"] = key
                 def worker():
                     try:
@@ -178,6 +195,9 @@ def serve(args, backend=None, on_ready=None, client_factory=None):
     if on_ready:
         on_ready(server)
     print(f"ScholarCompass http://127.0.0.1:{args.port} | " + ("local Qwen" if backend else "retrieval only"), flush=True)
+    print(f"新任务交互入口：http://127.0.0.1:{args.port}/?new=1", flush=True)
+    print("运行模式：模型调研，按角色执行规划、筛选、阅读、审计与综合。" if backend else
+          "运行模式：仅检索与摘要摘录；完整智能体需指定 --model-path 或 --base-url。", flush=True)
     try:
         server.serve_forever()
     finally:
@@ -197,8 +217,18 @@ def main():
         backend = TransformersBackend(args.model_path)
     elif args.base_url:
         backend = http_backend(args.base_url, args.model)
-    serve(args, backend)
+    try:
+        serve(args, backend)
+    except OSError as exc:
+        if exc.errno not in (errno.EADDRINUSE, 10048):
+            raise
+        print(f"端口 {args.port} 已被占用。若已启动本项目，请直接在浏览器打开：\n"
+              f"http://127.0.0.1:{args.port}/?new=1\n"
+              "无需重复启动。若需另开服务，请用 --port 指定其他空闲端口，例如：\n"
+              "python web.py --port 8878", file=sys.stderr)
+        return 2
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

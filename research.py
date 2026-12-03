@@ -13,6 +13,7 @@ import traceback
 
 from agents import Agent, audit_card, http_backend, make_spans, bind_quotes
 from catalog import deduplicate, rank, coverage
+from coordinator import AdaptiveCoordinator
 from sources import SourceClient, NAMES
 
 
@@ -47,10 +48,52 @@ def validate_plan(plan):
     return []
 
 
+def validate_screening(value, known):
+    decisions = value.get("decisions")
+    if not isinstance(decisions, list) or len(decisions) != len(known) or any(
+        not isinstance(d, dict) or not isinstance(d.get("paper_id"), str) or d["paper_id"] not in known
+        or type(d.get("include")) is not bool or not isinstance(d.get("reason"), str) for d in decisions
+    ) or len({d["paper_id"] for d in decisions}) != len(known):
+        return ["decisions must cover every supplied paper_id exactly once with boolean include and string reason"]
+    return []
+
+
+def validate_semantic_checks(value, expected):
+    checks = value.get("checks")
+    if not isinstance(checks, list) or len(checks) != len(expected) or any(
+        not isinstance(c, dict) or not isinstance(c.get("paper_id"), str) or type(c.get("claim_index")) is not int
+        or (c["paper_id"], c["claim_index"]) not in expected or c.get("verdict") not in ("supported", "unclear", "unsupported")
+        or not isinstance(c.get("reason"), str) for c in checks
+    ) or len({(c["paper_id"], c["claim_index"]) for c in checks}) != len(expected):
+        return ["checks must cover every supplied (paper_id, claim_index) exactly once with supported/unclear/unsupported verdict and string reason"]
+    return []
+
+
+def validate_synthesis(value, known):
+    if not isinstance(value.get("overview"), str) or not isinstance(value.get("themes"), list):
+        return ["overview must be a string and themes must be a list"]
+    if not isinstance(value.get("gaps"), list) or any(not isinstance(g, str) for g in value["gaps"]):
+        return ["gaps must be a list of strings"]
+    for theme in value["themes"]:
+        if not isinstance(theme, dict) or not isinstance(theme.get("name"), str) or not isinstance(theme.get("summary"), str):
+            return ["every theme must contain string name and summary"]
+        ids = theme.get("paper_ids")
+        if not isinstance(ids, list) or not ids or any(not isinstance(key, str) or key not in known for key in ids):
+            return ["every theme must cite known usable paper_ids"]
+    return []
+
+
 class Research:
-    def __init__(self, output, client, backend=None, top_k=5, rounds=2, sources=NAMES, feedback_path=None, search_workers=None, ranking_mode="lexical"):
+    def __init__(self, output, client, backend=None, top_k=5, rounds=2, sources=NAMES, feedback_path=None, search_workers=None, ranking_mode="lexical", request_budget=None):
         if not 1 <= top_k <= 10 or not 1 <= rounds <= 3 or not sources or set(sources) - set(NAMES):
             raise ValueError("Invalid run budget")
+        default_budget = len(set(sources)) * 3 * rounds
+        requested_budget = request_budget
+        if request_budget is None:
+            request_budget = default_budget
+        if type(request_budget) is not int or not 1 <= request_budget <= 27:
+            raise ValueError("request_budget must be an integer from 1 to 27")
+        request_budget = min(request_budget, default_budget)
         self.output = Path(output)
         self.output.mkdir(parents=True, exist_ok=False)
         self.client, self.top_k, self.rounds = client, top_k, rounds
@@ -62,13 +105,17 @@ class Research:
         if ranking_mode not in ("lexical", "qwen") or ranking_mode == "qwen" and not backend:
             raise ValueError("Qwen ranking requires a configured local model")
         self.ranking_mode = ranking_mode
+        self.coordinator = AdaptiveCoordinator(self.sources, request_budget, rounds)
         self.events, self.traces, self.records = [], [], []
         self.started = time.monotonic()
         feedback_record = json.loads(Path(feedback_path).read_text(encoding="utf-8")) if feedback_path and Path(feedback_path).exists() else {}
         self.feedback = feedback_record.get("decisions", {})
+        self.feedback_history = feedback_record.get("history", [])
+        self.feedback_policy = None
         self.state = {"status": "running", "mode": "local_llm" if backend else "retrieval_only",
                       "data_mode": client.mode, "feedback_version": feedback_record.get("version", 0), "budgets": {"top_k": top_k, "rounds": rounds, "sources": self.sources,
-                      "max_source_calls": len(self.sources) * 3 * rounds, "search_workers": self.search_workers,
+                      "max_source_calls": request_budget, "request_budget": request_budget,
+                      "request_budget_requested": requested_budget, "search_workers": self.search_workers,
                       "ranking_mode": ranking_mode}, "feedback_snapshot": self.feedback,
                       "software": {"python": sys.version, "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                    for p in Path(__file__).parent.glob("*.py")}}}
@@ -93,6 +140,12 @@ class Research:
             raise
 
     def _run(self, question, year_from, year_to):
+        from feedback_learning import train_policy
+        self.feedback_policy = train_policy(self.feedback_history, question)
+        self.state["feedback_learning"] = {k: self.feedback_policy.get(k) for k in ("enabled", "status", "reason")}
+        write_json(self.output / "feedback_policy.json", self.feedback_policy)
+        write_json(self.output / "feedback_training_snapshot.json", {"version": self.state["feedback_version"], "history": self.feedback_history})
+        self.event("screener", "feedback_policy", **self.state["feedback_learning"])
         self.event("planner", "start")
         if self.agent.backend:
             plan = self.agent.ask("planner", 'Decompose the research question into 2–3 complementary searchable subtopics. '
@@ -108,17 +161,28 @@ class Research:
             not isinstance(t.get("name"), str) or not isinstance(t.get("query"), str) or not 1 <= len(t["query"]) <= 160 for t in topics):
             raise ValueError("Planner returned invalid topics")
         write_json(self.output / "plan.json", plan)
-        searched, disabled = set(), set()
+        self.event("planner", "plan_completed", topics=topics, model_used=self.agent.backend is not None)
         selected, papers, coverage_result = [], [], []
+        def save_coordination(decision):
+            write_json(self.output / "coordinator_decisions.json", {"decisions": self.coordinator.decisions,
+                       "observations": self.coordinator.observations})
+            self.event("coordinator", "adaptive_allocation", decision=decision)
+            if decision["stop_reason"]:
+                self.state["search_stop_reason"] = decision["stop_reason"]
+                self.event("coordinator", "stop_search", reason=decision["stop_reason"])
+
         for round_index in range(self.rounds):
             todo = topics if round_index == 0 else [t for t in coverage_result if not t["covered"]]
-            if not todo:
-                self.event("coordinator", "stop_search", reason="all_topics_have_lexical_matches_not_exhaustive")
+            # Stop before spending a model call on broadening if no requests can run.
+            if not todo or self.coordinator.remaining <= 0 or len(self.coordinator.disabled) == len(self.sources):
+                save_coordination(self.coordinator.decide(todo, round_index))
                 break
-            tasks = []
+            revised_topics = []
             for topic in todo:
                 query = topic["query"]
-                if round_index:
+                query_action = "initial_query" if not round_index else "try_deferred_source"
+                if round_index and not self.coordinator.untried_sources(query):
+                    query_action = "broaden_exhausted_query"
                     # Broaden, rather than append more restrictive words to a failed query.
                     words = re.findall(r"[\w-]+", query)[:max(2, 6 - 2 * round_index)]
                     query = " ".join(words)
@@ -128,12 +192,11 @@ class Research:
                             {"topic": topic["name"], "previous_query": topic["query"]}, max_tokens=300)
                         if isinstance(revised.get("query"), str) and 1 <= len(revised["query"]) <= 160:
                             query = revised["query"]
-                for source in self.sources:
-                    if source not in disabled and (source, query) not in searched:
-                        tasks.append((source, query))
-                        searched.add((source, query))
+                revised_topics.append({"name": topic["name"], "query": query, "query_action": query_action})
+            decision = self.coordinator.decide(revised_topics, round_index)
+            save_coordination(decision)
+            tasks = [(a["source"], a["query"]) for a in decision["allocations"]]
             if not tasks:
-                self.event("coordinator", "stop_search", reason="no_new_query_or_available_source")
                 break
             self.event("searcher", "search_round", round=round_index, tasks=tasks,
                        reason="initial_search" if not round_index else "uncovered_topics")
@@ -142,12 +205,13 @@ class Research:
                 for source, future in futures:
                     records, trace = future.result()
                     self.records.extend(records)
-                    self.traces.append({**trace, "round": round_index})
-                    if trace["status"] == "error":
-                        disabled.add(source)
+                    yield_details = self.coordinator.observe(source, records, trace["status"])
+                    self.traces.append({**trace, "round": round_index, "yield": yield_details})
                     self.event("searcher", "source_result", **self.traces[-1])
             papers, merge_log, versions = deduplicate(self.records)
             ranked = rank(papers, " ".join(t["query"] for t in topics), self.feedback)
+            from feedback_learning import rerank_with_policy
+            ranked = rerank_with_policy(ranked, self.feedback_policy)
             # Zero-overlap candidates are not silently declared relevant.
             eligible = [p for p in ranked if p["feedback"] != "exclude" and (p["lexical_score"] > 0 or p["feedback"] == "include")]
             if self.ranking_mode == "qwen" and eligible:
@@ -160,6 +224,8 @@ class Research:
             selected = eligible[:min(12, self.top_k * 3)] if self.agent.backend else eligible[:self.top_k]
             self.event("screener", "deduplicate_and_rank", raw=len(self.records), unique=len(papers), selected=len(selected))
             if self.agent.backend and selected:
+                known = {p["id"] for p in selected}
+                self.event("screener", "screening_started", candidates=len(selected), round=round_index)
                 screen = self.agent.ask("screener", 'Judge relevance to the research question. '
                     'Return {"decisions":[{"paper_id":"known ID","include":true,"reason":"brief Chinese reason"}]}. '
                     'Include a decision for every supplied paper. Do not judge based on citation count. '
@@ -167,19 +233,14 @@ class Research:
                     'without code-generation evaluation is not relevant to a code-generation question. '
                     'Do not include a paper merely because it mentions search, scaling or generation. '
                     'If evidence is insufficient to establish domain relevance, exclude and explain.',
-                    {"question": question, "papers": [{"paper_id": p["id"], "title": p["title"], "abstract": p["abstract"][:900]} for p in selected]})
-                decisions = screen.get("decisions")
-                known = {p["id"] for p in selected}
-                if not isinstance(decisions, list) or len(decisions) != len(known) or any(not isinstance(d, dict) or
-                    not isinstance(d.get("paper_id"), str) or d["paper_id"] not in known or not isinstance(d.get("include"), bool)
-                    or not isinstance(d.get("reason"), str) for d in decisions) or len({d["paper_id"] for d in decisions}) != len(known):
-                    raise ValueError("Screener decisions must cover each known candidate once")
-                mapping = {d["paper_id"]: d for d in decisions}
+                    {"question": question, "papers": [{"paper_id": p["id"], "title": p["title"], "abstract": p["abstract"][:900]} for p in selected]},
+                    validator=lambda value: validate_screening(value, known))
+                mapping = {d["paper_id"]: d for d in screen["decisions"]}
                 approved = [{**p, "inclusion_reason": mapping[p["id"]]["reason"]} for p in selected
                             if mapping[p["id"]]["include"] or p["feedback"] == "include"]
-                selected = sorted(approved, key=lambda p: (p["feedback"] == "include", bool(p["abstract"]),
-                                  p["lexical_score"] if self.ranking_mode == "lexical" else 0), reverse=True)[:self.top_k]
+                selected = sorted(approved, key=lambda p: (p["feedback"] == "include", bool(p["abstract"])), reverse=True)[:self.top_k]
                 write_json(self.output / f"screening_{round_index}.json", screen)
+                self.event("screener", "screening_completed", selected=len(selected), round=round_index)
             self.state["counts"] = {"raw": len(self.records), "unique": len(papers), "selected": len(selected)}
             coverage_result = coverage(selected, topics)
             write_json(self.output / "coverage.json", coverage_result)
@@ -189,6 +250,10 @@ class Research:
             write_json(self.output / "possible_versions.json", versions)
             write_json(self.output / "source_requests.json", self.traces)
             self.event("coordinator", "coverage_checked", coverage=coverage_result)
+        else:
+            save_coordination(self.coordinator.decide(coverage_result, self.rounds))
+        write_json(self.output / "coordinator_decisions.json", {"decisions": self.coordinator.decisions,
+                   "observations": self.coordinator.observations})
         if not papers:
             self.state.update(status="no_results", gaps=["No usable records; inspect source failures and query scope."],
                               failed_sources=sorted({t["source"] for t in self.traces if t["status"] == "error"}),
@@ -201,6 +266,8 @@ class Research:
         """Read selected evidence, also reusable to refresh an explicitly frozen historical run."""
         cards, audit = [], []
         for paper in selected:
+            self.event("reader", "paper_reading_started", paper_id=paper["id"], title=paper["title"],
+                       model_used=self.agent.backend is not None)
             evidence = make_spans(paper)
             if not evidence:
                 card = {"paper_id": paper["id"], "claims": [], "limitations": ["无可用摘要；仅有元数据，不生成研究结论。"],
@@ -233,9 +300,11 @@ class Research:
                 errors = audit_card(card, paper, evidence)
                 if errors:
                     self.event("auditor", "card_repair", paper_id=paper["id"], errors=errors)
+                    previous_claims = card.get("claims")
                     previous = {"paper_id": card.get("paper_id"), "claims": [{k: v for k, v in cl.items()
                                 if k in ("kind", "statement", "claim_type", "evidence_ids", "evidence_id")}
-                                for cl in card.get("claims", []) if isinstance(cl, dict)], "limitations": card.get("limitations", [])}
+                                for cl in (previous_claims if isinstance(previous_claims, list) else []) if isinstance(cl, dict)],
+                                "limitations": card.get("limitations", [])}
                     card = self.agent.ask("reader", instruction + ' Fix ALL listed errors, including claim_type and kind values. '
                                           'Use only the supplied source IDs. Do not reproduce invalid category values.',
                                           {**payload, "previous_card": previous, "errors": errors}, max_tokens=1100)
@@ -243,6 +312,14 @@ class Research:
                     errors = audit_card(card, paper, evidence)
                 card.update(audit_status="quote_located_needs_semantic_review" if not errors else "unverified",
                             evidence=evidence, audit_errors=errors)
+                if errors:
+                    # Invalid model fields remain in agent_*.json. Keep the
+                    # displayed card safe to export, even after a failed repair.
+                    card["paper_id"] = paper["id"]
+                    claims = card.get("claims")
+                    card["claims"] = [c for c in claims if isinstance(c, dict)] if isinstance(claims, list) else []
+                    limitations = card.get("limitations")
+                    card["limitations"] = [s for s in limitations if isinstance(s, str)] if isinstance(limitations, list) else []
                 audit.append({"paper_id": paper["id"], "tool_errors": errors,
                               "scope": "Exact quote presence only; support relation still needs semantic/human review"})
             cards.append(card)
@@ -257,6 +334,8 @@ class Research:
             self.event("auditor", "semantic_audit_started", claims=len(checks_input))
             checks = []
             for offset in range(0, len(checks_input), 6):
+                batch = checks_input[offset:offset + 6]
+                expected = {(c["paper_id"], c["claim_index"]) for c in batch}
                 semantic_batch = self.agent.ask("auditor", 'Judge whether each quoted passage supports its summary statement. '
                 'Return {"checks":[{"paper_id":"given ID","claim_index":0,"verdict":"supported|unclear|unsupported",'
                 '"reason":"brief explanation"}]}. Cover every claim once. Do not demand extra experiments or style changes. '
@@ -264,18 +343,10 @@ class Research:
                 'A proposal to improve performance does not establish measured improvement. Require the quote to state '
                 'the claimed comparison and its conditions. An incomplete source ending cannot establish missing facts. '
                 'Preserve hypotheses as hypotheses; judge combined passages jointly. If uncertain return unclear. '
-                'This is abstract evidence, not full-text certification.', {"claims": checks_input[offset:offset + 6]}, max_tokens=1500)
-                batch_checks = semantic_batch.get("checks")
-                if not isinstance(batch_checks, list):
-                    raise ValueError("Auditor checks must be a list")
-                checks.extend(batch_checks)
+                'This is abstract evidence, not full-text certification.', {"claims": batch}, max_tokens=1500,
+                validator=lambda value: validate_semantic_checks(value, expected))
+                checks.extend(semantic_batch["checks"])
             semantic = {"checks": checks}
-            expected = {(c["paper_id"], c["claim_index"]) for c in checks_input}
-            if not isinstance(checks, list) or len(checks) != len(expected) or any(not isinstance(c, dict) or
-                not isinstance(c.get("paper_id"), str) or type(c.get("claim_index")) is not int or
-                (c["paper_id"], c["claim_index"]) not in expected or c.get("verdict") not in ("supported", "unclear", "unsupported")
-                or not isinstance(c.get("reason"), str) for c in checks) or len({(c["paper_id"], c["claim_index"]) for c in checks}) != len(expected):
-                raise ValueError("Semantic auditor must cover every known claim once")
             write_json(self.output / "semantic_audit.json", semantic)
             decisions = {(c["paper_id"], c["claim_index"]): c for c in checks}
             for card in usable:
@@ -288,6 +359,8 @@ class Research:
             usable = [c for c in usable if c["audit_status"] == "model_supported_needs_human_review"]
             self.event("auditor", "semantic_audit_completed", supported_cards=len(usable), checked_cards=len(cards))
         if self.agent.backend and usable:
+            known = {c["paper_id"] for c in usable}
+            self.event("synthesizer", "synthesis_started", usable_papers=len(usable))
             report = self.agent.ask("synthesizer", 'Synthesize ONLY these evidence-linked cards. Return '
                 '{"overview":"short Chinese overview","themes":[{"name":"str","summary":"Chinese comparative synthesis",'
                 '"paper_ids":["known ID"]}],"gaps":["limitations of THIS search/evidence, not invented universal research gaps"]}. '
@@ -295,13 +368,10 @@ class Research:
                 'Distinguish claims from abstracts from full-text findings.', {"question": question,
                 "cards": [{"paper_id": c["paper_id"], "claims": [{"statement": cl["statement"][:200],
                            "claim_type": cl.get("claim_type", "unspecified")} for cl in c["claims"]],
-                           "limitations": c.get("limitations", [])[:3]} for c in usable]}, max_tokens=1600)
-            if not isinstance(report.get("themes"), list):
-                raise ValueError("Synthesis themes must be a list")
-            known = {c["paper_id"] for c in usable}
-            for theme in report["themes"]:
-                if not isinstance(theme, dict) or not isinstance(theme.get("paper_ids"), list) or not theme["paper_ids"] or any(not isinstance(k, str) or k not in known for k in theme["paper_ids"]):
-                    raise ValueError("Synthesis contains unknown or missing paper citations")
+                           "limitations": c.get("limitations", [])[:3]} for c in usable]}, max_tokens=1600,
+                validator=lambda value: validate_synthesis(value, known))
+            write_json(self.output / "synthesis.json", report)
+            self.event("synthesizer", "synthesis_completed", themes=len(report["themes"]), usable_papers=len(usable))
         gaps = [t["name"] for t in coverage_result if not t["covered"]]
         failures = [t for t in self.traces if t["status"] == "error"]
         self.state.update(status="completed_with_gaps" if gaps or failures or any(c["audit_status"] in ("unverified", "metadata_only", "evidence_unavailable", "semantic_concern_needs_human_review") for c in cards) or not cards else "completed_needs_review",
@@ -388,6 +458,8 @@ def main():
     parser.add_argument("--sources", nargs="+", choices=NAMES, default=list(NAMES))
     parser.add_argument("--model-path")
     parser.add_argument("--search-workers", type=int)
+    parser.add_argument("--request-budget", type=int, help="Maximum source requests within the round/source ceiling")
+    parser.add_argument("--feedback-path", help="Optional versioned feedback JSON with labels and paper snapshots")
     parser.add_argument("--ranking", choices=("lexical", "qwen"), default="lexical")
     parser.add_argument("--base-url")
     parser.add_argument("--model", default="Qwen3-8B")
@@ -399,7 +471,8 @@ def main():
     elif args.base_url:
         backend = http_backend(args.base_url, args.model)
     state = Research(args.output, SourceClient(args.cache, args.mode), backend, args.top_k, args.rounds, args.sources,
-                     search_workers=args.search_workers, ranking_mode=args.ranking).run(args.question, args.year_from, args.year_to)
+                     feedback_path=args.feedback_path, search_workers=args.search_workers,
+                     ranking_mode=args.ranking, request_budget=args.request_budget).run(args.question, args.year_from, args.year_to)
     print(json.dumps(state, ensure_ascii=False, indent=2))
     return 1 if state["status"] in ("failed", "no_results") else 0
 

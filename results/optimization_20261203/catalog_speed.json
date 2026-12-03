@@ -1,0 +1,34 @@
+{
+  "fixture": "synthetic titles and authors; no research quality labels",
+  "papers": 300,
+  "author_pool": 50,
+  "repeats": 3,
+  "scope": "possible-version stage only",
+  "baseline_source": "Original catalog.deduplicate possible_versions loop, frozen 2026-12-03; copied in all_pairs_reference",
+  "output_equivalent": true,
+  "possible_pairs": 750,
+  "all_pairs": 44850,
+  "seconds": {
+    "all_pairs_reference": [
+      1.5152787510305643,
+      1.5182833769358695,
+      1.5098374190274626
+    ],
+    "author_index": [
+      0.030096397968009114,
+      0.029857130022719502,
+      0.029542938922531903
+    ]
+  },
+  "median_seconds": {
+    "all_pairs_reference": 1.5152787510305643,
+    "author_index": 0.029857130022719502
+  },
+  "median_speedup": 50.750984769049374,
+  "python": "3.14.6",
+  "platform": "Linux-5.15.0-204-generic-x86_64-with-glibc2.35",
+  "software_sha256": {
+    "catalog.py": "9f6a24a0d90d1d0f80737e59630593f766db110a718b39994e9a4e654c36c433",
+    "benchmarks/catalog_speed.py": "82192d63d330184d78774024096eea1b07bffebb0f6f4b91ebee3bcf5ea1c2d2"
+  }
+}

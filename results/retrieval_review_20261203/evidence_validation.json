@@ -1,0 +1,83 @@
+{
+  "kind": "offline_reanalysis_of_exported_historical_evidence",
+  "generated_at": "2026-12-03T22:44:52+08:00",
+  "source_directory": "/mnt/data0/home/zmg/homework/HW2/ScholarCompass/results/retrieval_evaluation_20261202",
+  "source_sha256": {
+    "tfidf_protocol.json": "842f93d4702519252d915d9f3dff6d91baffb73f933cefca8bc6ad5d7600a01b",
+    "tfidf_per_query.csv": "dd0d5cfc9b5f16a1d349f3c4cb45493b9427545e3d84170dfe13b230a4509a7c",
+    "tfidf_summary.json": "29d70671f6120ed1cb18fb3379dd526d769dd53e0f38025927aa86aeacc70e52",
+    "bm25_protocol.json": "3af2f9634585314c23bbba4658304dd368d6d2161aef10604a3a98818ab9ca66",
+    "bm25_per_query.csv": "246706a02a367fe86aa77fc4eeb80cac2c51f1a80fb892b5e4c2caf0e84b5ad1",
+    "bm25_summary.json": "eff4dc3e00c88a99c1c6a7dcf769c27251ea87927359d2495b7ce51860c5506a",
+    "qwen_protocol.json": "4775887ef67fa73ca15121a532a508d44b2255b13eea9a5153151ec84f83193f",
+    "qwen_per_query.csv": "fe526811a1dedda5afbe6e3908f501e3b62f9449e1ff8af233a472fadbe11944",
+    "qwen_summary.json": "7990e5b03f8ea00053fdf8a26ca3f6a608b283c22226df968b62ab26d95f6d64",
+    "ranking_comparison.json": "b0569503761f08bc0f9df1d679ec4026c0621e348e8c9f5e306daa89dc201720",
+    "ranking_comparison.csv": "21e34bd7179da9461e75d4cbb905ba13e085df02cdafca667d29734b4b622415",
+    "source_speed_summary.json": "9b2090c24fc6d6e761cf07ca4d006f656ec789846c7380cda1de726b95847e2d",
+    "source_speed_trials.csv": "011870b1ef7dc564644f321917612791d9426a9581e90c734ca4ffd81e59f980",
+    "dataset_manifest.json": "6da38af765c2c6793f647c85a28498fcda210c168f16905ce66e915996a9970d",
+    "dataset_license.md": "51f416c76430c3e2b45ea43e184199b7110df8c76c98fa50971e1bae4ae7ea59",
+    "qwen_resources.json": "520b410f61c1cbf1b36e209d8af0a1904130746cfbe5492593955ef0446ae18c"
+  },
+  "generator_sha256": "e7b5a1cd27217e182681c624a151670c45571a5f42b0008920bd588415e3b273",
+  "checks": [
+    "per-query aggregation and valid counts",
+    "query IDs and shared input/qrels hashes",
+    "comparison JSON/CSV",
+    "paired bootstrap 10000 samples seed 42",
+    "paired source trials and success counts"
+  ],
+  "limits": [
+    "No raw ranking or label recomputation",
+    "No new model/network experiment",
+    "No independent semantic correctness validation"
+  ],
+  "paired_ndcg_comparisons_recomputed": {
+    "bm25_to_qwen": {
+      "metric": "ndcg@10",
+      "delta_mean": 0.13936331198237387,
+      "ci95_percentile": [
+        0.11825662964710124,
+        0.16040060390594055
+      ],
+      "paired_queries": 60,
+      "bootstrap_samples": 10000,
+      "seed": 42,
+      "wins": 58,
+      "ties": 0,
+      "losses": 2
+    },
+    "tfidf_to_qwen": {
+      "metric": "ndcg@10",
+      "delta_mean": 0.12393746772271044,
+      "ci95_percentile": [
+        0.10172513613787183,
+        0.14698669804909817
+      ],
+      "paired_queries": 60,
+      "bootstrap_samples": 10000,
+      "seed": 42,
+      "wins": 55,
+      "ties": 0,
+      "losses": 5
+    }
+  },
+  "source_speed_recomputed": {
+    "1": {
+      "trials": 3,
+      "seconds_mean": 14.126834521380564,
+      "seconds_median": 16.879919975996017,
+      "request_success_rate": 0.6666666666666666,
+      "all_requests_ok_rate": 0.0
+    },
+    "3": {
+      "trials": 3,
+      "seconds_mean": 8.274219085617611,
+      "seconds_median": 4.734488511923701,
+      "request_success_rate": 0.6666666666666666,
+      "all_requests_ok_rate": 0.0
+    },
+    "stage_speedup_ratio": 1.7073314563226962
+  }
+}

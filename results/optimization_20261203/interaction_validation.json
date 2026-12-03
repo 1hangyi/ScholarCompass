@@ -1,0 +1,88 @@
+{
+  "kind": "interaction_validation_with_real_retrieval_and_isolated_software_tests",
+  "recorded_at": "2026-12-03T23:07:15+08:00",
+  "software_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "passed": 91,
+    "reported_seconds": 5.815
+  },
+  "frontend_semantics": {
+    "kind": "minimal_dom_interaction_semantics_not_visual_qa",
+    "passed": 6,
+    "checks": [
+      "no_model_mode_is_visible_and_semantic_ranking_is_disabled",
+      "configured_model_mode_is_visible",
+      "frozen_real_history_is_labeled_and_shows_six_archived_stages",
+      "retrieval_mode_does_not_claim_model_audit_or_synthesis",
+      "actual_synthesis_events_drive_active_then_completed_state",
+      "editing_question_preserves_years_sources_and_request_budget"
+    ]
+  },
+  "network_probe": {
+    "path": "runs/interactive_live_20261203_230303",
+    "query": "code generation search verifier",
+    "counts": {
+      "raw": 16,
+      "unique": 16,
+      "selected": 3
+    },
+    "status": "completed_with_gaps",
+    "sources": [
+      {
+        "source": "openalex",
+        "status": "ok",
+        "count": 8,
+        "origin": "network",
+        "fetched_at": 1796310185.97143,
+        "response_sha256": "9781ca1bdafc0e357f367f86b166923d05c97ab0c573b3b6273b666e1b2cdbd5"
+      },
+      {
+        "source": "crossref",
+        "status": "ok",
+        "count": 8,
+        "origin": "network",
+        "fetched_at": 1796310186.6325862,
+        "response_sha256": "0b5a3151243f042ad42e21df065163794c6dcf5722a3cd0228fa406b73087a31"
+      }
+    ]
+  },
+  "web_submission": {
+    "path": "runs/web/1b7a2d343f494e0eba1cb60dbdc7492a",
+    "counts": {
+      "raw": 16,
+      "unique": 16,
+      "selected": 3
+    },
+    "model_calls": 0,
+    "mode": "retrieval_only",
+    "sources": [
+      {
+        "source": "openalex",
+        "status": "ok",
+        "count": 8,
+        "origin": "cache"
+      },
+      {
+        "source": "crossref",
+        "status": "ok",
+        "count": 8,
+        "origin": "cache"
+      }
+    ]
+  },
+  "software_sha256": {
+    "web.py": "86898cdb88529f7cbc0ed25a62f2f126e77c5e923fc2665a4e07bc1464df7de2",
+    "research.py": "aa5faa4055e15c77875e1f78ad6704eb6e1597e5e2dc617b2071053e16ec33f5",
+    "static/app.js": "6ccd01445ef3509ff0c8a7dea2581a76b2ba4b0c712eb5e698cb925d14599709",
+    "static/styles.css": "c0b83d6936396148091d587e7632dde3f480e36f688637ebad58d1ce5f3bb6e1",
+    "ui.html": "20300f4e6b10cce39ffd52651e5ec6373c3a2441b3e9795c7ffc5ae419cb87e3",
+    "tests/test_interaction.py": "48ffa27757f69782ee9d2071d683d61599595e2c50a20a81ec30ed75f6d6b464",
+    "tests/interaction_dom_smoke.js": "c0b3ff471a1ec1affd907aa8c5c7688a24cb0ca60856112b5d2b9ed950be29a0",
+    "tools/package_share.py": "8cd315c06506267122586053261969bee157c0761047eeb0a5f94984f101b041"
+  },
+  "limits": [
+    "No new model run",
+    "No retrieval relevance labels",
+    "Minimal DOM checks are not browser visual QA"
+  ]
+}

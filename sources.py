@@ -4,6 +4,7 @@ import html
 import json
 import os
 import re
+import tempfile
 import threading
 import time
 import xml.etree.ElementTree as ET
@@ -39,9 +40,13 @@ def base_record(source, source_id, title, **values):
 def parse_arxiv(body):
     ns = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
     root = ET.fromstring(body)
+    if root.tag != "{http://www.w3.org/2005/Atom}feed":
+        raise ValueError("Expected an arXiv Atom feed")
     records = []
     for entry in root.findall("a:entry", ns):
         link = entry.findtext("a:id", default="", namespaces=ns)
+        if "api/errors" in link:
+            raise ValueError("arXiv API error: " + clean(entry.findtext("a:summary", default="", namespaces=ns)))
         if "/abs/" not in link:
             continue
         records.append(base_record("arxiv", link, entry.findtext("a:title", default="", namespaces=ns),
@@ -55,8 +60,11 @@ def parse_arxiv(body):
 
 
 def parse_openalex(body):
+    response = json.loads(body)
+    if not isinstance(response, dict) or not isinstance(response.get("results"), list):
+        raise ValueError("Expected OpenAlex results list")
     records = []
-    for item in json.loads(body).get("results", []):
+    for item in response["results"]:
         primary = item.get("primary_location") or {}
         oa = item.get("best_oa_location") or {}
         records.append(base_record("openalex", item["id"], item.get("title", ""),
@@ -70,8 +78,12 @@ def parse_openalex(body):
 
 
 def parse_crossref(body):
+    response = json.loads(body)
+    message = response.get("message") if isinstance(response, dict) else None
+    if not isinstance(message, dict) or not isinstance(message.get("items"), list):
+        raise ValueError("Expected Crossref message.items list")
     records = []
-    for item in json.loads(body).get("message", {}).get("items", []):
+    for item in message["items"]:
         dates = item.get("published", item.get("issued", {})).get("date-parts", [[]])
         records.append(base_record("crossref", item["DOI"], " ".join(item.get("title", [])),
             authors=[clean(a.get("given", "") + " " + a.get("family", "")) for a in item.get("author", [])],
@@ -108,6 +120,31 @@ class SourceClient:
         self.cache.mkdir(parents=True, exist_ok=True)
         self.mode, self.timeout, self.ttl, self.fetch = mode, timeout, ttl, fetch
 
+    def _read_cached(self, path, url):
+        if not path.exists():
+            return None
+        cached = json.loads(path.read_text(encoding="utf-8"))
+        if self.mode != "replay" and time.time() - cached["fetched_at"] > self.ttl:
+            return None
+        if cached.get("url") != url:
+            raise ValueError("Cache URL does not match request")
+        if hashlib.sha256(cached["body"].encode()).hexdigest() != cached["sha256"]:
+            raise ValueError("Cache integrity check failed")
+        return cached
+
+    def _store_cached(self, path, cached):
+        # Distinct temporary files also make publication safe across processes.
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.cache,
+                                             prefix=path.stem + "_", suffix=".tmp", delete=False) as stream:
+                temporary = Path(stream.name)
+                json.dump(cached, stream, ensure_ascii=False)
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+
     def search(self, source, query, count=8, year_from=2020, year_to=2026):
         url = request_spec(source, query, count, year_from, year_to)
         key = hashlib.sha256(url.encode()).hexdigest()
@@ -115,41 +152,41 @@ class SourceClient:
         trace = {"source": source, "query": query, "url": url, "cache_key": key, "mode": self.mode}
         start = time.monotonic()
         try:
-            cached = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-            if cached and (self.mode == "replay" or time.time() - cached["fetched_at"] <= self.ttl):
-                if hashlib.sha256(cached["body"].encode()).hexdigest() != cached["sha256"]:
-                    raise ValueError("Cache integrity check failed")
-                body = cached["body"]
-                trace.update(origin="cache", fetched_at=cached["fetched_at"], response_sha256=cached["sha256"])
-            else:
+            cached = self._read_cached(path, url)
+            origin, records = "cache", None
+            if cached is None:
                 if self.mode == "replay":
                     raise RuntimeError("Replay cache missing; network was not called")
                 headers = {"User-Agent": "ScholarCompass/0.1 (course research prototype)", "Accept": "*/*"}
                 if source == "openalex" and os.getenv("OPENALEX_API_KEY"):
                     headers["Authorization"] = "Bearer " + os.environ["OPENALEX_API_KEY"]
                 with LOCKS[source]:
-                    interval = 3.1 if source == "arxiv" else 1.1
-                    delay = LAST[source] + interval - time.monotonic()
-                    if delay > 0:
-                        time.sleep(delay)
-                    LAST[source] = time.monotonic()
-                    if self.fetch:
-                        body = self.fetch(url, headers)
-                    else:
-                        with urlopen(Request(url, headers=headers), timeout=self.timeout) as response:
-                            body = response.read(8 * 1024**2 + 1)
-                        if len(body) > 8 * 1024**2:
-                            raise ValueError("API response exceeds 8MiB")
-                        body = body.decode("utf-8")
-                # Parse first: never cache an HTML error page as a valid API response.
-                PARSERS[source](body)
-                cached = {"url": url, "body": body, "fetched_at": time.time(),
-                          "sha256": hashlib.sha256(body.encode()).hexdigest()}
-                temporary = path.with_suffix(".tmp")
-                temporary.write_text(json.dumps(cached, ensure_ascii=False), encoding="utf-8")
-                temporary.replace(path)
-                trace.update(origin="network", fetched_at=cached["fetched_at"], response_sha256=cached["sha256"])
-            records = PARSERS[source](body)
+                    # Another task may have filled this cache while we waited for
+                    # the source rate limiter. Avoid a second identical request.
+                    cached = self._read_cached(path, url)
+                    if cached is None:
+                        interval = 3.1 if source == "arxiv" else 1.1
+                        delay = LAST[source] + interval - time.monotonic()
+                        if delay > 0:
+                            time.sleep(delay)
+                        LAST[source] = time.monotonic()
+                        if self.fetch:
+                            body = self.fetch(url, headers)
+                        else:
+                            with urlopen(Request(url, headers=headers), timeout=self.timeout) as response:
+                                body = response.read(8 * 1024**2 + 1)
+                            if len(body) > 8 * 1024**2:
+                                raise ValueError("API response exceeds 8MiB")
+                            body = body.decode("utf-8")
+                        # Validate once before publishing; retain the parsed records.
+                        records = PARSERS[source](body)
+                        cached = {"url": url, "body": body, "fetched_at": time.time(),
+                                  "sha256": hashlib.sha256(body.encode()).hexdigest()}
+                        self._store_cached(path, cached)
+                        origin = "network"
+            trace.update(origin=origin, fetched_at=cached["fetched_at"], response_sha256=cached["sha256"])
+            if records is None:
+                records = PARSERS[source](cached["body"])
             trace.update(status="ok", count=len(records))
             return records, {**trace, "seconds": time.monotonic() - start}
         except Exception as exc:
