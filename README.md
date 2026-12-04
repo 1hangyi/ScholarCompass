@@ -1,10 +1,10 @@
 # ScholarCompass：多源论文检索与证据总结
 
-本项目是大模型第二次作业的新场景，独立于旧的paper_agent写作原型。使用本地Qwen3-8B，不设置云端模型回退。
+ScholarCompass是面向论文调研的多源检索与证据总结系统，支持问题拆分、跨源去重、相关性筛选、摘要证据审计和主题综合。模型推理使用本地Qwen3-8B，不设置云端模型回退。
 
-队友首次接手请先读[SHARING.md](SHARING.md)。GitHub上传包包含examples/下的两份完成样例，可先导入并在无GPU的电脑上查看历史结果；完整新任务仍需配置本地模型。
+首次使用可阅读[快速开始](QUICKSTART.md)。`examples/`提供两份完成样例，可在无GPU环境导入查看；新的模型调研任务需要配置本地模型。
 
-2026-12-03新增：按主题缺口、来源增量收益和请求预算分配检索的协调器；具有训练/保留集隔离与启用门槛的本地反馈学习；标识桥接去重修复；可独立验证的分享包。课程要求分析、流程图、实测与演示命令见[实质优化与验证](results/optimization_20261203/实质优化与验证.md)。[历史实验复核报告](results/retrieval_review_20261203/实验结果与分析.md)补充了质量与延迟折中、退步题和统计复核范围。
+系统按主题缺口、来源增量收益和请求预算分配检索，支持带保留集验证门槛的反馈学习，并提供来源追踪和可复现归档。算法、流程与验证见[技术报告](results/optimization_20261203/实质优化与验证.md)；排序质量、延迟代价及统计范围见[实验复核报告](results/retrieval_review_20261203/实验结果与分析.md)。
 
 ## 当前功能
 
@@ -36,11 +36,11 @@
 **第一步：在服务器终端启动。** 无GPU、无模型环境可直接运行：
 
 ```bash
-cd ~/homework/HW2/ScholarCompass
+cd /path/to/ScholarCompass
 python web.py
 ```
 
-保持这个服务器终端运行，看到“新任务交互入口”即表示服务已启动。默认监听`127.0.0.1:8877`，此时只有服务器本机能直接访问。无模型时运行模式为`retrieval_only`，执行真实来源检索、去重、关键词排序和摘要摘录；模型规划、语义审计与综合未启用。
+将`/path/to/ScholarCompass`替换为服务器上的项目目录。保持这个服务器终端运行，看到“新任务交互入口”即表示服务已启动。默认监听`127.0.0.1:8877`，此时只有服务器本机能直接访问。无模型时运行模式为`retrieval_only`，执行真实来源检索、去重、关键词排序和摘要摘录；模型规划、语义审计与综合未启用。
 
 需要完整模型流程时，在具备依赖和本地权重的GPU服务器环境中启动：
 
@@ -111,13 +111,13 @@ curl --max-time 5 http://127.0.0.1:8877/api/config
 python research.py --question "test time scaling code generation" --top-k 3 --rounds 1 --output runs/retrieval_001
 ```
 
-使用本地模型，按实际路径替换：
+在已配置GPU依赖的Python环境中使用本地模型，按实际路径替换：
 
 ```bash
 OMP_NUM_THREADS=4 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
- /root/miniconda3/envs/financial_qwen35/bin/python research.py \
+ python research.py \
  --question "调研代码生成中的推理时计算扩展，比较搜索与验证器" \
- --model-path /mnt/data/financial-qa/modelscope_verified/b968826d9c46dd6066d109eabc6255188de91218 \
+ --model-path /path/to/Qwen3-8B \
  --top-k 3 --rounds 2 --output runs/qwen_001
 ```
 
@@ -127,12 +127,12 @@ CLI可用`--request-budget 6`限制来源请求，使用`--feedback-path feedbac
 
 输出目录必须不存在，避免覆盖。每次保存代码哈希、依赖版本、模型设置、输入范围、请求和模型原始响应。正式实验建议冻结cache，并注明抓取时间和source失败情况。
 
-分享包中的两份真实历史样例位于`examples/finance_evidence_v3/`和`examples/codegen_evidence_v3/`；先按SHARING.md导入，再在网页“历史任务”查看。早期运行`runs/qwen_research_004`仅保留在原实验归档，未随包提供。样例状态为completed_needs_review，模型审计仍可能漏检，不能宣称零幻觉。
+两份历史模型样例位于`examples/finance_evidence_v3/`和`examples/codegen_evidence_v3/`；按[快速开始](QUICKSTART.md)导入后可在网页查看。样例状态为completed_needs_review，表示摘要证据已完成工具与模型审计，仍需人工复核。
 
 - [设计文档](DESIGN.md)
 - [部署说明](DEPLOYMENT.md)
 - [测试报告](TEST_REPORT.md)
-- [五天交付与实验计划](EXPERIMENTS.md)
+- [评估计划](EXPERIMENTS.md)
 - [公开数据、排序和并发评测复现说明](BENCHMARKS.md)
 
 ## 文件说明
@@ -151,7 +151,7 @@ CLI可用`--request-budget 6`限制来源请求，使用`--feedback-path feedbac
 |feedback_learning.py|反馈清洗、确定性训练/保留集、验证门控与学习重排|
 |tools/package_share.py|不依赖私有runs的确定性打包、逐文件SHA256验证|
 
-## 尚未完成
+## 功能边界
 
 全文获取及逐页证据、真实引文网络扩展、总结支持关系的人工准确率评测、自动选择检索源的学习策略、跨任务反馈收益验证。Semantic Scholar未接入，不能宣称四源检索。当前不做系统综述完整性认证，也不生成或投稿论文。排序基准与串并行评测的范围、运行协议见BENCHMARKS.md。
 
@@ -161,4 +161,4 @@ CLI可用`--request-budget 6`限制来源请求，使用`--feedback-path feedbac
 
 默认展示精选论文、作者来源和关键发现；新建任务时显示问题输入，检索设置按需展开。原文依据在侧栏查看，综述使用阅读版式；调研记录和开发者数据放在独立入口。默认不展示模型名、片段ID、原始JSON和工具内部状态码。
 
-页面支持结果筛选、排序、候选分页、历史切换、相关性反馈与单独导出报告/CSV。可选Windows浏览器验收：`python tests/browser_smoke.py`，需要Edge、开发依赖websockets和本地归档的runs/qwen_research_004；使用隔离配置及合成推理服务，不请求实验室模型或论文源。
+页面支持结果筛选、排序、候选分页、历史切换、相关性反馈与单独导出报告/CSV。可选Windows浏览器验收：`python tests/browser_smoke.py --fixture examples/codegen_evidence_v3`，需要Edge和开发依赖websockets；使用隔离配置及合成推理服务，不请求实际模型或论文源。

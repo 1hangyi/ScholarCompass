@@ -1,8 +1,8 @@
 # 排序与并发评测复现说明
 
-## 2026-12-03：离线复核与新增工具验证
+## 离线复核与工具验证
 
-历史结果的重新分析见[复核报告](results/retrieval_review_20261203/实验结果与分析.md)。从分享包的逐题表即可校验均值、成对bootstrap、协议一致性和请求计数，并重新绘图：
+历史实验的重新分析见[复核报告](results/retrieval_review_20261203/实验结果与分析.md)。从仓库中的逐题表即可校验均值、成对bootstrap、协议一致性和请求计数，并重新绘图：
 
 ```bash
 python -m benchmarks.publish_report --from-results results/retrieval_evaluation_20261202 --output results/review_new
@@ -10,7 +10,7 @@ python -m benchmarks.publish_report --from-results results/retrieval_evaluation_
 
 绘图需matplotlib；目标目录必须不存在。没有原始排名与标签时，不能从导出表独立重算每题nDCG，只能复核汇总与统计的一致性。
 
-新增工具的无网络、无GPU复现：
+调度、反馈学习与去重性能的无网络、无GPU验证：
 
 ```bash
 python -m benchmarks.coordinator_scenario --output runs/coordinator_check.json
@@ -20,7 +20,7 @@ python -m benchmarks.catalog_speed --papers 300 --author-pool 50 --repeats 3 --o
 
 前两项为明确标注的合成软件场景：分别验证预算内动态分配及反馈训练/保留集/启用/重排闭环，不代表真实召回或用户反馈收益。第三项比较同输入的旧全对版本候选扫描与作者倒排实现，检查输出一致再记录交替执行计时；300篇场景中位约1.515/0.030秒。作者全部重叠时仍可能二次复杂度，不能把50.75倍外推为完整智能体加速。原始实测JSON及代码哈希见results/optimization_20261203/。
 
-下述DORIS/Qwen与真实联网结果属于2026-12-02版本；本次未重跑GPU或网络实验。新增调度与反馈策略尚未在这些公开排序结果上评测，不能归因到新模块。
+下述DORIS/Qwen与真实联网结果采集于2026-12-02。调度与反馈策略尚未在该公开排序实验中评测，已有排序收益不能归因到这些模块。
 
 ## 数据集和用途
 
@@ -43,7 +43,7 @@ python -m benchmarks.catalog_speed --papers 300 --author-pool 50 --repeats 3 --o
 2. 应用BM25式基线：直接调用 `catalog.rank`，k1=1.2、b=0.75。数据集只提供摘要，标题字段置空，不虚构标题。相同分数沿用原候选顺序。
 3. BM25 + Qwen 重排：先取词法前20篇，分批每次3篇，由本地Qwen3-8B打0～4整数相关性分；同分保留词法顺序；第21篇以后的尾部保持原顺序。模型评分并非数据集标签。
 
-Qwen 使用服务器已有权重、NF4双重量化、BF16计算、greedy、seed=42、关闭思考，不调用付费模型API。不下载另一个模型。每个候选摘要最多4200字符预算，按完整句子保留；超过预算记录计数。全量排名仍覆盖每题完整候选池，每篇恰好出现一次。
+Qwen 使用本地权重、NF4双重量化、BF16计算、greedy、seed=42、关闭思考。每个候选摘要最多4200字符预算，按完整句子保留；超过预算记录计数。全量排名覆盖每题完整候选池，每篇恰好出现一次。
 
 先用dev中按数字ID排序的前3题检查运行、格式和资源；随后固定同一套提示词和参数运行test全部60题。开发集小试跑不作为泛化结论。不得根据test标签修改提示词后仍称为未见测试。
 
@@ -70,7 +70,7 @@ python -m benchmarks.ranking_eval --split test --method qwen --output runs/test_
 python -m benchmarks.compare --runs runs/test_tfidf_new runs/test_bm25_new runs/test_qwen_new --output runs/comparison_new
 ```
 
-服务器 Python 入口为 `/root/miniconda3/envs/financial_qwen35/bin/python`。本地不需要GPU即可下载、预处理和运行两组词法基线；Qwen重排在服务器执行。
+两组词法基线的数据准备与评测不需要GPU；Qwen重排需在已配置模型环境的服务器上执行。命令中的`python`应指向对应环境的解释器。
 
 ## 并发检索评测
 

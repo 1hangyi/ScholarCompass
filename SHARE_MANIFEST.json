@@ -1,39 +1,39 @@
 {
   "format_version": 2,
   "purpose": "source, evaluation tables and frozen completed examples",
-  "file_count": 123,
+  "file_count": 124,
   "files": {
     ".gitignore": {
       "sha256": "45a0c44e87e1e3a78ed2a84bd88cc9f681cccf5cbce566f1bb0eaf1b5c880b9d",
       "bytes": 114
     },
     "BENCHMARKS.md": {
-      "sha256": "e667277662951d04f21442d4478f6814a703acd1d5d8fe09458806fb0d990c35",
-      "bytes": 7951
+      "sha256": "166878f962704f9288476f7f7793a54a1137840976353e029d31855c17795643",
+      "bytes": 7853
     },
     "DEPLOYMENT.md": {
-      "sha256": "b5db5f0013b2ab6a7b5e45dde833c223f6255e9688f9c64112738875de113bb9",
-      "bytes": 9156
+      "sha256": "3044911523ec25f99fcc769d018e528092275221d1816fdc4fc4b9e6de37dcfa",
+      "bytes": 7174
     },
     "DESIGN.md": {
-      "sha256": "975bed7a86b82c7afc61350f6300c64077ad41fdc01295e0e4743fe9f175fd83",
-      "bytes": 10432
+      "sha256": "6222623fd4d4c9511da0ceb0a4246e9052335137a06ef04f06b72813c68ee7f6",
+      "bytes": 10263
     },
     "EXPERIMENTS.md": {
-      "sha256": "33934853710e59e30722f851649dc7a797a84ad3058d0881d0821b0b8ff8e452",
-      "bytes": 3549
+      "sha256": "5a47726e216b77d63bdb85da1158727fab38dc08dc57cf5317dd5ef7d25c445b",
+      "bytes": 5339
+    },
+    "QUICKSTART.md": {
+      "sha256": "341eef5bdc743566020f8c7c128f14ba76c8ad5f0ef5c679fa05ea63b85dd272",
+      "bytes": 3672
     },
     "README.md": {
-      "sha256": "436faeecbf478d9608e1f98d1e2e8ae30b6fc67c410e9f35d38e94b21baee5ff",
-      "bytes": 8192
-    },
-    "SHARING.md": {
-      "sha256": "fe0806bda57fca98de8c9ce672df23250503377bf66beab36e59aeb183b77b09",
-      "bytes": 3675
+      "sha256": "0c4c1207de4b18680a50e382e0ca17bb04466001776ce5ad4c41d1fcb50508ce",
+      "bytes": 11896
     },
     "TEST_REPORT.md": {
-      "sha256": "40945fb61b48abc47916a28779743c686533765d5a2e7a5262c8d6168e74eb97",
-      "bytes": 13361
+      "sha256": "8c2cef67722d1c351aa6f58b6bc4604b9606b43232cc6851dfcde732aec4ab79",
+      "bytes": 10449
     },
     "agents.py": {
       "sha256": "4c92371194aa4feca582643b441df73790a88bd33154cd10e9cd9f98aec8cc96",
@@ -244,8 +244,8 @@
       "bytes": 3763
     },
     "results/optimization_20261203/实质优化与验证.md": {
-      "sha256": "d5f0603001b484ca6e3fed5cc1dc1d6a95de344089963a322facf5b148bf116c",
-      "bytes": 13376
+      "sha256": "82339cf9fcec5b970cefeea06920822f0eeabc26160e0a587d22d357a4db707e",
+      "bytes": 13046
     },
     "results/retrieval_evaluation_20261202/bm25_per_query.csv": {
       "sha256": "246706a02a367fe86aa77fc4eeb80cac2c51f1a80fb892b5e4c2caf0e84b5ad1",
@@ -475,13 +475,17 @@
       "sha256": "ea956f717cf06b088f7e92523262a6bd0ed57fc1cca54835acd884a3b8fba7ac",
       "bytes": 3952
     },
+    "tests/test_startup.py": {
+      "sha256": "a3424a9f35aa4cf43e7efd3525849d04edcb2433768f2646a618071693868568",
+      "bytes": 1808
+    },
     "tests/test_system.py": {
       "sha256": "cd0c0ac04777d15ef0a320864504ab3bfa063d048c4537cff2e7387bffd47714",
       "bytes": 17403
     },
     "tools/package_share.py": {
-      "sha256": "8cd315c06506267122586053261969bee157c0761047eeb0a5f94984f101b041",
-      "bytes": 6585
+      "sha256": "68320f5d007d60a66f4968d59a3f6ac963b019b5dab7756e013ed81d929033c7",
+      "bytes": 6586
     },
     "tools/refresh_evidence.py": {
       "sha256": "d56d56ab8c92a52d67079f9e85add98ffcde0de886f3bcff6cecd81851885938",
@@ -492,8 +496,8 @@
       "bytes": 10482
     },
     "web.py": {
-      "sha256": "86898cdb88529f7cbc0ed25a62f2f126e77c5e923fc2665a4e07bc1464df7de2",
-      "bytes": 13481
+      "sha256": "0ec43d24555571ec8b99f5b516b3ae431d031c2dd1be70b83b72d5277f65186a",
+      "bytes": 14000
     }
   },
   "excluded": [
@@ -503,7 +507,7 @@
     "private keys",
     "full runs",
     "feedback",
-    "lab-only connection/deployment scripts"
+    "machine-specific connection settings"
   ],
   "historical_examples": "Regenerated from frozen historical selections; not fresh searches"
 }

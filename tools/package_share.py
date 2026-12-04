@@ -15,7 +15,7 @@ def collect_files(root=ROOT):
     root = Path(root).resolve()
     paths = {}
     root_names = (".gitignore", "README.md", "DESIGN.md", "DEPLOYMENT.md", "TEST_REPORT.md", "EXPERIMENTS.md",
-                  "BENCHMARKS.md", "SHARING.md", "requirements-local.txt", "agents.py", "catalog.py", "sources.py",
+                  "BENCHMARKS.md", "QUICKSTART.md", "requirements-local.txt", "agents.py", "catalog.py", "sources.py",
                   "research.py", "ranking.py", "coordinator.py", "feedback_learning.py", "web.py",
                   "local_backend.py", "import_run.py", "ui.html")
     paths.update((name, root / name) for name in root_names)
@@ -64,7 +64,7 @@ def build_archive(output, root=ROOT):
         "files": {name: {"sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body)}
                   for name, body in sorted(files.items())},
         "excluded": ["model weights", "downloaded benchmark inputs/qrels", "cache", "private keys",
-                     "full runs", "feedback", "lab-only connection/deployment scripts"],
+                     "full runs", "feedback", "machine-specific connection settings"],
         "historical_examples": "Regenerated from frozen historical selections; not fresh searches",
     }
     files["SHARE_MANIFEST.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
